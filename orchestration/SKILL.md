@@ -54,6 +54,10 @@ reply; if false, `hc read <name>` before resending. Agents, as separate argument
   `--add-dir <dir>` for each folder outside `<dir>` it writes, such as a scratchpad. Codex's
   default sandbox cannot reach hc, so without these it cannot report. A read-only Codex worker
   is read-only by its task, not its sandbox.
+- Antigravity (Gemini): `agy --model <model> --add-dir <dir> -i "<task>"`. The effort is part of
+  the model ID (`agy models`: `gemini-4-neon-high`), and the task goes after `-i`, not as a bare
+  argument. It asks to trust each new folder and to approve `hc` commands; both are the user's
+  to answer, so its first report may arrive as `blocked`.
 
 Every task states its exact scope, what it may edit, its checks, and ends with:
 "Do not start agents. Report with `hc send $HC_TERMINAL_ID "<result or blocker>"` when done or
