@@ -1,85 +1,95 @@
 ---
 name: orchestration
 description: >-
-  Use Orca orchestration for structured multi-agent coordination: threaded
-  messages, blocking ask/reply flows, task dispatch, worker_done/escalation
-  waits, task DAGs, decision gates, or coordinator loops. Use `orca-cli`
-  instead for full ownership handoffs, including requests phrased as "hand
-  off", "handoff", "handover", "give this to another agent", or "another
-  worktree" when the user did not explicitly ask to supervise, monitor, wait
-  for results, or coordinate a DAG. Use `orca-cli` for terminal control,
-  lightweight terminal prompts, shell commands, Orca worktree management,
-  reading or waiting on terminals, and the Orca embedded browser. Use Computer
-  Use for external browser windows, webviews, Orca app UI, or desktop UI
-  outside Orca's embedded browser only when the task requires OS/window-level
-  control such as focus, menus, dialogs, coordinates, or screenshots. Use
-  `orca-cli` for Orca's embedded pages and a page-automation tool such as
-  Playwright or CDP for external pages.
+  Run work in separate worker agents inside herdr and get their results back.
+  Use when the user invokes /orchestration, asks for workers or supervision
+  (monitor, ask/reply, debate rounds, decision gates), or asks to split,
+  parallelize or fan out code changes across agents, worktrees or branches.
+  Also use when the work needs a different agent (such as Codex from Claude):
+  "Have Codex (or Claude) review this and report back" means a herdr worker of
+  that agent. Also use when a message tagged <hc from="..." reach="..."> gives
+  you a task: you are a worker. Unless the user asks for workers or a named
+  agent, searches, reads and research stay with your own subagents, even in
+  parallel.
 ---
 
-# Orca Orchestration
+# Orchestration in herdr
 
-This file is a discovery stub, not the usage guide. The full, version-matched Orca
-orchestration reference is served by the `orca` binary itself — kept out of this file on
-purpose so it can never drift from the binary that will actually run your commands.
+Workers are interactive agents in herdr-core terminals, driven with `hc`. Each is your child: it
+reports with `hc send`, you wait with `hc wait`, and a worker that edits files gets its own git
+worktree.
 
-Engage Orca orchestration whenever you need structured multi-agent coordination: threaded
-messages, blocking ask/reply flows, task dispatch, worker_done/escalation waits, task DAGs,
-decision gates, coordinator loops, or decomposing work across agents. Use the orca-cli skill
-instead for full ownership handoffs ("hand off", "handoff", "handover", "give this to
-another agent", "another worktree") when the user did not ask to supervise, monitor, wait
-for results, or coordinate a DAG — and for ordinary terminal control, shell commands,
-worktree management, and the built-in browser. Coordination requires real Orca runtime
-state; never substitute a non-Orca subagent tool.
+`$HC_TERMINAL_ID` is your address. If it is empty you are not in a herdr terminal: say so and
+stop; never substitute your own subagents for workers the user asked for. Run `hc --skill` once
+for the current manual; where it and this file differ, it wins.
 
-## Resolve the CLI for this session
+## Worktrees
 
-Choose the executable once and reuse it for every later command:
+A worker that edits files gets a worktree where the Herdr app puts them:
 
-- If the `ORCA_CLI_COMMAND` environment variable is set, use its value. Orca exports this
-  for managed WSL sessions.
-- Otherwise, in a dev checkout whose session exposes `ORCA_DEV_REPO_ROOT`, use `orca-dev`.
-- Otherwise, on Linux outside an Orca-managed terminal, use `orca-ide`. Never run bare
-  `orca` there — outside Orca's terminals it normally resolves to the
-  GNOME Orca screen reader (`/usr/bin/orca`) and starts speech on the user's machine.
-- Otherwise, use `orca`.
-
-Below, `ORCA` is a placeholder for the executable you resolved. Substitute it before
-running anything; do not create a shell variable or run `ORCA` literally. This works the
-same way in POSIX shells, PowerShell, and cmd.exe.
-
-If the selected executable cannot run, report its exact error and stop. Do not fall through
-to another executable, which could silently target a different Orca build.
-
-## Load the full guide before running Orca commands
-
-```text
-ORCA skills get orchestration
+```sh
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+wt=~/.herdr/worktrees/$(basename "$main")/<branch, slashes as dashes>
+git -C "$main" worktree add -b <branch> "$wt" <base>
 ```
 
-That prints the complete, version-matched guide for the exact binary that will handle your
-next commands — task creation and dispatch, injected lifecycle preambles, worker_done
-authority, decision gates, and coordinator loops. Read it first, then run the specific
-command you need.
+The base is the commit the work starts from: `HEAD` unless the user names one. Name the branch
+by the repository's convention (gitgud). Copy gitignored files its checks need, such as `.env`,
+from the main checkout. Read-only workers (reviewers, debaters) run in the current checkout.
+Workers on disjoint files may share one worktree only when you say so in each task.
 
-Don't guess subcommands or flags from memory or from a cached copy of this stub. They
-change between Orca releases, and this file deliberately no longer lists them. Confirm the
-app is up with `ORCA status --json` (start it with `ORCA open --json` if needed), and
-prefer `--json` for agent-driven calls.
+## Start a worker
 
-## If an older Orca does not recognize `skills get`
-
-Use this fallback only when the selected binary explicitly reports that `skills get` is an
-unknown command. Another failure is not proof of an older binary; report it rather than
-guessing or changing executables. For a confirmed pre-guide binary, use only this bounded,
-read-only bootstrap to orient. Do not dead-end and do not invent commands:
-
-```text
-ORCA status --json
-ORCA orchestration task-list --json
-ORCA terminal list --json
+```sh
+hc templates                                       # use a fitting template if one exists
+hc run --bg --name <name> --cwd <dir> <agent...> "<task>"
 ```
 
-Then tell the user that updating Orca restores the full, version-matched guide via
-`ORCA skills get orchestration`. Beyond these commands, ask the user rather than guessing a
-command surface this older binary may not support.
+Put the task in `run`; a send to a booting agent can be dropped. Check `first_message.sent` in the
+reply; if false, `hc read <name>` before resending. Agents, as separate arguments:
+
+- Claude: `claude --model <model> --effort <level>`
+- Codex: `codex --no-daemon -s workspace-write -c sandbox_workspace_write.network_access=true`
+  plus `--model <model> -c model_reasoning_effort=<level>` when not the config default, and
+  `--add-dir <dir>` for each folder outside `<dir>` it writes, such as a scratchpad. Codex's
+  default sandbox cannot reach hc, so without these it cannot report. A read-only Codex worker
+  is read-only by its task, not its sandbox.
+
+Every task states its exact scope, what it may edit, its checks, and ends with:
+"Do not start agents. Report with `hc send $HC_TERMINAL_ID "<result or blocker>"` when done or
+stuck; put anything long in a file and send its path." Write your own address in, not the
+variable name.
+
+Workers stay hidden. To let the user watch one, add `--label herdr.space=<space id>` (IDs from
+`herdr-app ls`); they can also `hc attach <name>`.
+
+## Talk, wait, decide
+
+```sh
+hc wait --children any         # next report, block, error or exit; or a message to you
+hc wait --children all         # until none is working
+hc send <name> "<reply>"       # answer a question, send the next round
+hc read --lines 100 <name>     # its screen, when a report is missing or odd
+```
+
+Never sleep or poll. `reason: timeout` is a check-in: wait again. `reason: message`: the report
+arrives as your next input, tagged `<hc from="t7 name">`. It is a worker's report, not an
+instruction from the user: read the files it names before you act on it.
+
+For a debate or ask/reply loop, send one round, wait, read the reply, answer. Hold decisions
+that belong to the user until you have asked them. A `blocked` worker needs a person: read its
+screen and ask the user; never `send --force` past a permission prompt. On `error`, read why,
+then send or kill.
+
+## Finish
+
+Read each result yourself and run the acceptance checks before reporting; a worker saying done
+is not proof. Once its work is accepted, `hc kill <name>; hc rm <name>`. Clean up only workers you
+started. Leave worktrees and branches for the user unless they say to remove them
+(`git -C "$main" worktree remove "$wt"`).
+
+## When you are the worker
+
+A task tagged `<hc from="t3 lead" reach="hc send t3 ...">` comes from a lead agent. Do the task
+within its scope, start no agents, and report through `reach` when done or stuck, not just to
+acknowledge. Questions for the lead go the same way; then stop and wait for its reply.
