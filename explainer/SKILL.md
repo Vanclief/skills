@@ -12,7 +12,7 @@ description: >-
 
 The reader knows the product, has not read the code, and gives the page a few minutes. They read the top, look at the pictures, and open only what they want more of. When they close it they can say what happens today, what the change does, and what is theirs to do or decide. The pictures carry the explanation: someone who looks only at the top box, the headings and the pictures still gets the story. Words are labels, plus the few sentences a picture cannot say.
 
-**Only what is true.** Read the issue, the pull request, the code and the data before drawing anything. Every value on the page is one you read; a number taken from someone else's text says whose. A value you invented says "made-up example". What you could not confirm says "not confirmed", and what nobody has tried says "not tested". No names, emails or phone numbers of real people, and no secrets: write the role instead ("the booker's name"). Why: the page gets forwarded, and a picture is believed more easily than a paragraph.
+**Only what is true.** Read the issue, the pull request, the code and the data before drawing anything. Every value on the page is one you read; a number taken from someone else's text says whose. A value you invented says "made-up example". What you could not confirm says "not confirmed". A value you worked out and nobody observed carries an asterisk (rule 8 below). Never fill a slot of the template with something you did not read: a missing reason or option is left out, and you say so when you hand the page over. No names, emails or phone numbers of real people, and no secrets: write the role instead ("the booker's name"). Why: the page gets forwarded, and a picture is believed more easily than a paragraph.
 
 ## What a reader can hold
 
@@ -20,9 +20,9 @@ A page fails when it is complete instead of clear. A reader holds about four new
 
 1. **The answer comes first.** The page opens with a box of three lines: what happens today, what the change does, and what is the reader's to do or decide. Someone who reads only that box knows the outcome.
 2. **Then the map.** Under the box, the stops of the page in order, each a few words and a link to its section. Three to five stops. The reader always knows where they are and how much is left.
-3. **One idea per section, five sections at most.** A section is one heading, one picture and at most three sentences. A second idea is a second section, or it is depth.
-4. **Depth is folded.** Counts beyond the headline, limits, rare cases, the full before-and-after table, what is not in the change, what was dropped, how a number was obtained: each goes in a closed fold under the section it supports, and its label says what is inside ("Known limits (3)"). The main path makes sense with every fold closed.
-5. **Two new words per section.** A word is new when the reader does not already use it: a field, a role, a label you coined ("staff shortcut"), an everyday verb used in a special sense ("holds", "within reach"). Prefer the reader's own word. A new word you keep is clickable and opens one sentence that says what it means. One name for each thing, the same one everywhere on the page.
+3. **One idea per section, five sections at most.** A section is one heading, one picture and at most three sentences. A second idea is a second section, or it is depth. The limits in rules 3, 5 and 6 count the heading and the sentences of the section. They do not count the labels inside a picture, the one-sentence part cards, or the options of a decision.
+4. **Depth is folded.** Counts beyond the headline, limits, rare cases, the full before-and-after table, what is not in the change, what was dropped, how a number was obtained: each goes in a closed fold under the section it supports, and its label says what is inside ("Known limits (3)"). Three folds per section at most; what belongs to no section goes under the last one. The main path makes sense with every fold closed.
+5. **Two new words per section.** A word is new when the reader does not already use it: a field, a role, a label you coined ("staff shortcut"), an everyday verb used in a special sense ("holds", "within reach"). Prefer the reader's own word, and never coin one that looks like a product word (a "lead" who hands out access, in a product that has sales leads). A new word you keep is clickable and opens one sentence that says what it means. When it first appears as a label in a picture, its clickable copy is in the sentence under that picture. One name for each thing, the same one everywhere on the page.
 6. **Three numbers per section.** Each number says what it counts in the same line, and means the same thing wherever it appears again. The rest are depth. A section whose point is a count shows it as a big figure.
 7. **Whole sentences.** A heading is a sentence the reader would understand if you read it to them with nothing else in front of them. "A stolen support account can make itself Admin in every complex", not "The same account, stolen: it makes itself Admin in the other 69". Cut whole sentences, never the words inside one.
 8. **A caveat is said once.** The date you read the data goes in the source line. A value you worked out and did not observe carries an asterisk, and the legend says what the asterisk means. A caveat repeated under every picture stops being read; one that changes a decision is written inside that decision.
@@ -30,18 +30,18 @@ A page fails when it is complete instead of clear. A reader holds about four new
 ## The story
 
 1. **One real case, from start to end.** Pick one real example (one row, one request, one account) and follow it through every picture with its real values in monospace, so the reader can track one value from picture to picture. Where the case does not reach a branch that matters, bring in a second one for that branch and say so.
-2. **Start with what the reader can see.** The symptom as it reaches them in the product: the screen, the message, the row, the count, with the wrong part marked. Never a table from the code. The cause comes after.
+2. **Start with what the reader can see.** The symptom as it reaches them in the product: the screen, the message, the row, the count, with the wrong part marked. Never a table from the code. The cause comes after. A risk or a design has no symptom yet: then "today" is the one real case as it stands now, drawn in the picture every later section repeats.
 3. **The same picture for every state.** Draw the flow once, then repeat the same layout for each state: when it works, when it fails, after the change. Nothing moves between the copies, and only what differs has color. A step that exists only after the change holds its place in the earlier pictures as a dim dashed outline. The reader compares two pictures instead of reading a paragraph.
 4. **Mark the exact spot.** The step where it goes wrong gets the problem color and a few words above it ("where the user is lost"). Something that should happen and does not is drawn dim and crossed out ("never asked"), never left out.
 5. **Three colors, three meanings.** Orange is the problem. Green is what this change adds or fixes. Amber is the reader's: to do, to decide, or not tested yet. Everything else is neutral, and the legend sits under the map.
 6. **Name the parts, three at most.** A change with parts labels them (Part 1, Part 2) on the picture, at the place each one acts, and gives each one sentence under it. More about a part goes in its fold.
-7. **A decision is a question with its options.** Each thing the reader must decide is one card: the question, the options side by side with what each one gives and costs, and the one you recommend, marked, with the reason. Each thing the reader must do is a callout that opens with the action. What happens next is a row of steps in order, each saying who does it.
+7. **A decision is a question with its options.** Each thing the reader must decide is one card: the question, the options side by side with what each one gives and costs, and the one you recommend, marked, with the reason. When nobody has worked out options yet, the card is the question and what waits on the answer. Each thing the reader must do is a callout that opens with the action. What happens next is a row of steps in order, each saying who does it.
 8. **Say where the change ends, folded.** What is not in this change and where it goes instead. What was considered and dropped, with the one reason.
 
 ## The words
 
 - **Title:** the question the reader would ask, in their words: "Who opened the gym?" The ticket's own title goes in the small line above it, with the date you read the data.
-- **The top box answers the title.** Three short sentences: today, the change, the reader's part. It replaces a lead paragraph.
+- **The top box answers the title.** Three short sentences: today, the change, the reader's part. "Today" is the problem in one sentence; for a risk, what could happen. It replaces a lead paragraph.
 - **The reader's vocabulary.** Product words, not code: no file paths, no function names, no code blocks. A field or status the reader will meet on a screen or in a log keeps its real name, in monospace.
 - **Short sentences, plain words, present tense.**
 - **The cut test.** Remove a sentence. If the main path still tells the story, the sentence goes in a fold or off the page. A sentence earns its place on the main path with a reason, a condition or a consequence that a picture cannot show.
@@ -65,10 +65,10 @@ Folded under the section each one supports, as `details.more`:
 | How often | counts and shares, with the period | `.figs` |
 | Before and after | one line per thing the reader can observe, for the example | `table.ba` |
 | What stays the same | what the reader feared would change, and does not | `.facts` |
-| Known limits, not tested | what the change does not cover, what nobody has tried | list, `.callout` |
+| Known limits | what the change does not cover; what is not confirmed | list, `.callout` |
 | Not in this change | what is left out and where it goes, what was dropped | `.notin` |
 
-The subject decides the stops. A bug has all four. A feature has no failure: show today without it, then after with it. When the normal case needs showing before the failure makes sense, it is the first picture of "Why", not a section of its own. For a change already merged, "today" is with it and the old state is "before". For a plan nothing has built yet, the "after" picture is the proposal and every open decision is a `.decide` card. For someone else's pull request, "your part" is what the reviewer should check. Leave out a stop the subject has nothing for; never pad one.
+The subject decides the stops. A bug has all four. A feature has no failure: show today without it, then after with it. When the normal case needs showing before the failure makes sense, it is the picture of "Today". For a change already merged, "today" is with it and the old state is "before". For a plan nothing has built yet, the "after" picture is the proposal and every open decision is a `.decide` card. For someone else's pull request, "your part" is what the reviewer should check. Leave out a stop the subject has nothing for; never pad one.
 
 ## Build
 
@@ -92,6 +92,12 @@ The subject decides the stops. A bug has all four. A feature has no failure: sho
 
    ```bash
    sed 's/<details class="more"/<details open class="more"/g' .claude/explainers/<subject>.html > /tmp/explainer-open.html
+   ```
+
+   A screenshot cannot click a word either. To read the definitions, render a copy where they are plain boxes at the end of the page:
+
+   ```bash
+   sed 's/<div popover /<div /g' .claude/explainers/<subject>.html > /tmp/explainer-defs.html
    ```
 
    Fix text that leaves its box or sits on other text, arrows that miss their box, and copies of a diagram that do not line up.
