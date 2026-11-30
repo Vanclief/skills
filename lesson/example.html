@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: What is garbage in a program's memory?</title>
+<style>
+  :root {
+    --ink: #1f2937;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    /* look here: what this step adds */
+    --acc: #4338ca;
+    --acc-bg: #eef2ff;
+    --acc-line: #a5b4fc;
+    /* the problem: garbage */
+    --bad: #c2410c;
+    --bad-bg: #fff1e8;
+    /* right, or still in use */
+    --good: #15803d;
+    --good-bg: #e9f7ee;
+    --good-line: #86d19e;
+    --k1: #0e7490;
+    --k1-bg: #e2f4f8;
+    --k2: #a21caf;
+    --k2-bg: #fae8ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 var(--sans); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px 56px; }
+  button { font: inherit; color: inherit; }
+  code { font-family: var(--mono); font-size: 0.92em; background: #f1f5f9; border-radius: 5px; padding: 1px 5px; }
+  /* colour in the text, each with one meaning, the same as in the pictures */
+  code.k1, .c-k1 { color: var(--k1); }         /* the first kind of named thing. Here: a variable or a function, on the stack */
+  code.k1 { background: var(--k1-bg); }
+  code.k2, .c-k2 { color: var(--k2); }         /* the second kind. Here: a block, on the heap */
+  code.k2 { background: var(--k2-bg); }
+  .c-acc { color: var(--acc); }                /* the new thing */
+  .c-bad { color: var(--bad); }                /* garbage */
+  .c-good { color: var(--good); }              /* still reachable */
+  mark { background: linear-gradient(transparent 58%, #fde68a 58%); color: inherit; padding: 0 1px; }  /* the one thing to remember */
+
+  /* .bar: the question, and where you are. Small, so the step below gets the attention. */
+  .bar { display: flex; align-items: center; gap: 18px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 26px; font-size: 14.5px; color: var(--muted); }
+  .bar .title { flex: 1; font-weight: 600; color: #475569; }
+  .bar .where { font-weight: 600; color: var(--ink); }
+  .dots { display: flex; gap: 6px; }
+  .dots button { width: 22px; height: 8px; border-radius: 4px; border: 0; padding: 0; background: #e2e8f0; cursor: pointer; }
+  .dots button.done { background: var(--good-line); }
+  .dots button.cur { background: var(--ink); }
+  #wordsBtn { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 20px; padding: 2px 14px; cursor: pointer; font-size: 14px; font-weight: 600; color: #475569; }
+  #wordlist { position: absolute; right: 28px; width: 380px; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px 16px 16px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); z-index: 9; }
+  #wordlist p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+  #wordlist .list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* .step: one screen. Read it top to bottom: heading, picture, two sentences, question. */
+  .js .step { display: none; }
+  .js .step.on { display: block; }
+  h2 { font-size: 27px; line-height: 1.25; margin: 0 0 16px; letter-spacing: -0.01em; }
+  .pic { background: #f6f7f9; border-radius: 14px; padding: 10px 14px; }
+  .pic svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+  .js .step:not(.revealed) .after, .js .step.revealed .before { display: none; }
+  .say, .try { max-width: 780px; }
+  .say { margin-top: 20px; }
+  .say p { margin: 0 0 8px; font-size: 19px; }
+  .say p.note, .sayit p.note { font-size: 14.5px; color: var(--muted); }
+
+  /* the first screen: the question, how a screen works, and the six steps as small pictures */
+  .intro { padding-top: 30px; }
+  .intro .over { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  .intro h1 { font-size: 40px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .intro .lead { font-size: 19px; margin: 0; color: #475569; }
+  .intro .cols { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; margin-top: 34px; align-items: start; }
+  .intro h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 12px; }
+  .how { list-style: none; margin: 0; padding: 0; }
+  .how li { display: flex; gap: 18px; align-items: center; font-size: 19px; line-height: 1.35; margin: 0 0 14px; }
+  .how svg { flex: none; width: 96px; height: 66px; background: #f6f7f9; border-radius: 12px; }
+  .tour { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tour button { background: #f6f7f9; border: 1.5px solid transparent; border-radius: 12px; padding: 8px 12px 10px; cursor: pointer; text-align: left; font-size: 15px; font-weight: 600; color: #334155; }
+  .tour button:hover { border-color: var(--acc-line); }
+  .tour svg { width: 100%; height: auto; display: block; margin-bottom: 2px; font-family: var(--sans); }
+  .tour .n { color: var(--muted); font-weight: 500; margin-right: 4px; }
+  .intro p.note { font-size: 15px; color: var(--muted); margin: 22px 0 0; }
+  .intro .key { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 15px; color: #475569; margin: 26px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .intro .key b { font-weight: 600; color: var(--muted); }
+
+  /* a word you can click */
+  .t { background: none; border: 0; border-bottom: 2px dotted var(--acc); padding: 0; cursor: pointer; font-weight: 650; }
+  .t:hover { color: var(--acc); }
+  .say .t { color: var(--acc); }
+  .t.chip { border: 1.5px solid var(--acc-line); background: var(--acc-bg); color: var(--acc); border-radius: 20px; padding: 1px 12px; font-size: 14.5px; }
+  .t.chip.later { border-color: var(--line); background: #f8fafc; color: #94a3b8; font-weight: 500; }
+
+  /* .try: "Your turn". The one loud thing on a screen: tinted, with a badge on its edge.
+     It goes calm once answered, so the eye moves back to the picture and the explanation. */
+  .try { position: relative; margin-top: 30px; border: 2px solid var(--acc); background: var(--acc-bg); border-radius: 14px; padding: 26px 20px 18px; box-shadow: 0 6px 0 -2px var(--acc-line); }
+  .try .lbl { position: absolute; top: -14px; left: 16px; margin: 0; display: inline-flex; align-items: center; gap: 7px; background: var(--acc); color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 20px; padding: 4px 13px 4px 6px; }
+  .try .lbl::before { content: "?"; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: var(--acc); font-size: 12.5px; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .try .q { margin: 0 0 12px; font-size: 19px; font-weight: 600; }
+  .try[data-done] { background: #fff; border-color: #cbd5e1; box-shadow: none; }
+  .try[data-done] .lbl { background: #64748b; }
+  .try[data-done] .lbl::before { content: "\2713"; color: #64748b; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opts:has(button:nth-child(3)) { flex-direction: column; align-items: flex-start; }
+  .opts button { text-align: left; background: #fff; border: 1.5px solid var(--acc-line); border-radius: 10px; padding: 8px 16px; cursor: pointer; font-size: 17px; }
+  .opts button:hover { border-color: var(--acc); background: var(--acc-bg); }
+  .try[data-done] .opts button { cursor: default; color: #94a3b8; border-color: var(--line); background: #fff; }
+  .try[data-done] .opts button.right { color: var(--good); border-color: var(--good); background: var(--good-bg); font-weight: 650; }
+  .try[data-done] .opts button.wrong { color: var(--bad); border-color: var(--bad); text-decoration: line-through; }
+  .why { margin: 12px 0 0; font-size: 18px; }
+  .why .verdict { color: var(--good); }
+  .try.no .why .verdict { color: var(--bad); }
+  .js .try:not([data-done]) .why { display: none; }
+
+  /* check: three questions from memory */
+  .check { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .check { margin-top: 26px; }
+  .check .try { margin-top: 0; }
+  .check .try .lbl { padding-left: 13px; }
+  .check .try .lbl::before { display: none; }
+  .check .opts { flex-direction: column; align-items: stretch; }
+  .sayit { margin-top: 18px; border: 2px solid var(--good); background: #f5fbf7; border-radius: 12px; padding: 16px 20px; }
+  .sayit h3 { margin: 0 0 6px; font-size: 18px; color: var(--good); }
+  .sayit p { margin: 6px 0; font-size: 18px; }
+  .js .step:not(.alldone) .sayit { display: none; }
+  details { margin-top: 14px; font-size: 15px; color: #475569; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details li { margin: 4px 0; }
+
+  /* back and next */
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; max-width: 780px; }
+  .nav.wide { max-width: none; }
+  .nav.start { justify-content: flex-start; }
+  .nav.start #back { display: none; }
+  .nav button { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 10px; padding: 9px 22px; cursor: pointer; font-weight: 600; }
+  .nav button:disabled { visibility: hidden; }
+  .nav #back { border-color: transparent; color: var(--muted); padding-left: 0; }
+  .nav button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  /* the card that opens on a word */
+  #glossary { display: none; }
+  #card { position: absolute; width: 330px; background: #fff; border: 1.5px solid var(--acc); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); z-index: 10; }
+  #card h4 { margin: 0 0 8px; font-size: 18px; color: var(--acc); }
+  #card p { margin: 8px 0 0; font-size: 16px; }
+  #card .small { font-size: 13.5px; color: var(--muted); }
+  #card svg { width: 100%; height: auto; display: block; background: #fbfcfd; border: 1px solid var(--line); border-radius: 8px; font-family: var(--sans); }
+  #card .from { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+  #card .goto { background: none; border: 0; padding: 0; cursor: pointer; color: var(--acc); text-decoration: underline; font-size: 13.5px; }
+
+  /* svg text. Each rule names one class only, so it also works inside <use> */
+  text { fill: var(--ink); }
+  text.h { font-size: 17px; font-weight: 650; }
+  text.s { font-size: 13px; fill: var(--muted); }
+  text.m { font-family: var(--mono); font-size: 14px; }
+  text.ms { font-family: var(--mono); font-size: 12.5px; }
+  text.a { font-family: var(--mono); font-size: 14px; fill: var(--muted); text-anchor: middle; }
+  text.c { text-anchor: middle; }
+  text.r { text-anchor: end; }
+  text.mu { fill: var(--muted); }
+  text.ac { fill: var(--acc); }
+  text.o { fill: var(--bad); }
+  text.g { fill: var(--good); }
+  text.w { fill: #fff; }
+  text.k1 { fill: var(--k1); }
+  text.k2 { fill: var(--k2); }
+  text.bold { font-weight: 700; }
+  text.it { font-style: italic; }
+  /* svg shapes */
+  .mc { fill: #fff; stroke: #cbd5e1; stroke-width: 1.2; }
+  .pick { cursor: pointer; }
+  .pick:hover { stroke: var(--acc); stroke-width: 2.5; }
+  .pick.right { fill: var(--good-bg); stroke: var(--good); stroke-width: 2.5; }
+  .pick.wrong { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 2.5; }
+  .blk { fill: #e2e8f0; stroke: #64748b; stroke-width: 1.5; }
+  .blk.new { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 2; }
+  .blk.gar { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 2; stroke-dasharray: 6 4; }
+  .blk.ok { fill: var(--good-bg); stroke: var(--good); stroke-width: 2; }
+  .box { fill: #fff; stroke: #64748b; stroke-width: 1.5; }
+  .frame-new { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 2; }
+  .ghost { fill: none; stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .ar { fill: none; stroke: #475569; stroke-width: 2; }
+  .ar.acc { stroke: var(--acc); }
+  .ar.ok { stroke: var(--good); }
+  .ar.lost { stroke: #cbd5e1; stroke-dasharray: 5 5; }
+  .x { stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
+  .pill { fill: var(--acc); }
+
+  @media (max-width: 900px) {
+    .check, .intro .cols { grid-template-columns: 1fr; }
+    .bar .title { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared drawings. Text classes here are single-class rules (see the style block). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4338ca"/></marker>
+    <marker id="ah-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+
+    <!-- the row of 16 cells, steps 2 and 3 -->
+    <g id="row">
+      <text x="80" y="58" class="s r">address</text>
+      <text x="80" y="105" class="s r">cell</text>
+      <rect x="91" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="120" y="58" class="a">0</text>
+      <rect x="151" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="180" y="58" class="a">1</text>
+      <rect x="211" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="240" y="58" class="a">2</text>
+      <rect x="271" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="300" y="58" class="a">3</text>
+      <rect x="331" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="360" y="58" class="a">4</text>
+      <rect x="391" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="420" y="58" class="a">5</text>
+      <rect x="451" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="480" y="58" class="a">6</text>
+      <rect x="511" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="540" y="58" class="a">7</text>
+      <rect x="571" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="600" y="58" class="a">8</text>
+      <rect x="631" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="660" y="58" class="a">9</text>
+      <rect x="691" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="720" y="58" class="a">10</text>
+      <rect x="751" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="780" y="58" class="a">11</text>
+      <rect x="811" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="840" y="58" class="a">12</text>
+      <rect x="871" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="900" y="58" class="a">13</text>
+      <rect x="931" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="960" y="58" class="a">14</text>
+      <rect x="991" y="71" width="58" height="58" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.2"/><text x="1020" y="58" class="a">15</text>
+    </g>
+
+    <!-- the heap: 64 cells in 4 rows of 16 -->
+    <pattern id="grid" x="400" y="84" width="40" height="46" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="38" height="38" rx="6" fill="#fff" stroke="#cbd5e1"/></pattern>
+    <g id="heap">
+      <rect x="350" y="36" width="754" height="250" rx="14" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="368" y="62" class="h k2">heap</text>
+      <rect x="400" y="84" width="640" height="178" fill="url(#grid)"/>
+      <text x="1048" y="109" class="s">0–15</text>
+      <text x="1048" y="155" class="s">16–31</text>
+      <text x="1048" y="201" class="s">32–47</text>
+      <text x="1048" y="247" class="s">48–63</text>
+    </g>
+    <g id="stackbox">
+      <rect x="40" y="36" width="270" height="250" rx="14" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="58" y="62" class="h k1">stack</text>
+    </g>
+    <g id="f-main">
+      <rect x="56" y="200" width="238" height="72" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="70" y="222" class="ms k1">main()</text>
+      <text x="70" y="253" class="m bold k1">config</text>
+      <rect x="196" y="234" width="84" height="28" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+      <text x="238" y="253" class="m c">49</text>
+    </g>
+    <g id="f-req">
+      <rect x="56" y="116" width="238" height="72" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="70" y="138" class="ms k1">handleRequest()</text>
+      <text x="70" y="169" class="m bold k1">req</text>
+      <rect x="196" y="150" width="84" height="28" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+      <text x="238" y="169" class="m c">2</text>
+    </g>
+    <g id="f-gone">
+      <rect x="56" y="116" width="238" height="72" rx="10" class="ghost"/>
+      <text x="175" y="148" class="s c it">handleRequest() returned</text>
+      <text x="175" y="167" class="s c it">its frame is removed</text>
+    </g>
+    <!-- blocks on the heap that never change colour -->
+    <g id="b-items">
+      <rect x="721" y="131" width="198" height="38" rx="7" class="blk"/>
+      <text x="731" y="155" class="ms mu">24</text>
+      <text x="820" y="155" class="m c bold k2">items</text>
+    </g>
+    <g id="b-settings">
+      <rect x="441" y="223" width="158" height="38" rx="7" class="blk"/>
+      <text x="451" y="247" class="ms mu">49</text>
+      <text x="520" y="247" class="m c bold k2">settings</text>
+    </g>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<header class="bar">
+  <span class="title">What is garbage in a program's memory?</span>
+  <span class="where"></span>
+  <span class="dots"></span>
+  <button type="button" id="wordsBtn">Words</button>
+</header>
+<div id="wordlist" hidden>
+  <p>The words of this lesson. Click one to see what it means. The grey ones come later.</p>
+  <div class="list"></div>
+</div>
+
+<main>
+
+<!-- start -->
+<section class="step intro" data-kind="intro" data-title="Start">
+  <p class="over">Lesson 1 of 3 &middot; Garbage collection</p>
+  <h1>What is <span class="c-bad">garbage</span> in a program's memory?</h1>
+  <p class="lead">6 steps, one screen at a time, at your own speed. About 5 minutes.</p>
+
+  <div class="cols">
+    <div>
+      <h3>On every screen</h3>
+      <ol class="how">
+        <li>
+          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="12" y="11" width="72" height="44" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="20" y="26" width="13" height="13" rx="2.5" class="mc"/><rect x="35" y="26" width="28" height="13" rx="2.5" class="blk new"/><rect x="65" y="26" width="13" height="13" rx="2.5" class="mc"/></svg>
+          <span>Look at the picture.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="14" y="20" width="68" height="6" rx="3" fill="#cbd5e1"/><rect x="14" y="34" width="24" height="6" rx="3" fill="#cbd5e1"/><rect x="43" y="34" width="24" height="6" rx="3" fill="#4338ca"/><path d="M43 45 H67" stroke="#4338ca" stroke-width="2" stroke-dasharray="2 3"/></svg>
+          <span>Read the two sentences under it.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="14" y="13" width="68" height="17" rx="8.5" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="26" y="19" width="30" height="5" rx="2.5" fill="#cbd5e1"/><rect x="14" y="36" width="68" height="17" rx="8.5" fill="#e9f7ee" stroke="#15803d" stroke-width="1.5"/><path d="M22 44.5 l3.5 3.5 l6 -7" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="42" width="34" height="5" rx="2.5" fill="#86d19e"/></svg>
+          <span>Answer the question. The picture then shows what happens.</span>
+        </li>
+      </ol>
+    </div>
+
+    <div>
+      <h3>The 6 steps</h3>
+      <div class="tour">
+        <button type="button" data-go="1">
+          <svg viewBox="0 0 150 64" aria-hidden="true"><text x="26" y="20" class="a" font-size="10">0</text><text x="50" y="20" class="a" font-size="10">1</text><text x="74" y="20" class="a" font-size="10">2</text><text x="98" y="20" class="a" font-size="10">3</text><text x="122" y="20" class="a" font-size="10">4</text><rect x="15" y="27" width="22" height="22" rx="4" class="mc"/><rect x="39" y="27" width="22" height="22" rx="4" class="mc"/><rect x="63" y="27" width="22" height="22" rx="4" class="mc"/><rect x="87" y="27" width="22" height="22" rx="4" class="mc"/><rect x="111" y="27" width="22" height="22" rx="4" class="mc"/></svg>
+          <span class="n">1</span>Cells
+        </button>
+        <button type="button" data-go="2">
+          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="15" y="21" width="22" height="22" rx="4" class="mc"/><rect x="39" y="21" width="70" height="22" rx="4" class="blk new"/><rect x="111" y="21" width="22" height="22" rx="4" class="mc"/></svg>
+          <span class="n">2</span>Blocks
+        </button>
+        <button type="button" data-go="3">
+          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="50" y="8" width="70" height="20" rx="4" class="blk"/><rect x="26" y="40" width="34" height="18" rx="4" class="box"/><path d="M43 39 C 43 30, 62 38, 62 31" class="ar acc" style="stroke-width:1.4" marker-end="url(#ah-acc)"/></svg>
+          <span class="n">3</span>Pointers
+        </button>
+        <button type="button" data-go="4">
+          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="38" y="4" width="74" height="56" rx="7" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="45" y="10" width="60" height="20" rx="4" class="frame-new"/><rect x="45" y="34" width="60" height="20" rx="4" class="box"/></svg>
+          <span class="n">4</span>Stack
+        </button>
+        <button type="button" data-go="5">
+          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="12" y="4" width="126" height="56" rx="7" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="20" y="10" width="14" height="13" rx="3" class="mc"/><rect x="37" y="10" width="48" height="13" rx="3" class="blk new"/><rect x="88" y="10" width="14" height="13" rx="3" class="mc"/><rect x="105" y="10" width="14" height="13" rx="3" class="mc"/><rect x="20" y="26" width="14" height="13" rx="3" class="mc"/><rect x="37" y="26" width="14" height="13" rx="3" class="mc"/><rect x="54" y="26" width="65" height="13" rx="3" class="blk"/><rect x="20" y="42" width="31" height="13" rx="3" class="blk"/><rect x="54" y="42" width="14" height="13" rx="3" class="mc"/><rect x="71" y="42" width="14" height="13" rx="3" class="mc"/><rect x="88" y="42" width="14" height="13" rx="3" class="mc"/><rect x="105" y="42" width="14" height="13" rx="3" class="mc"/></svg>
+          <span class="n">5</span>Heap
+        </button>
+        <button type="button" data-go="6">
+          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="12" y="21" width="34" height="22" rx="4" class="ghost"/><path d="M50 32 H84" class="ar lost"/><path d="M62 26 l10 12 M72 26 l-10 12" class="x"/><rect x="88" y="21" width="50" height="22" rx="4" class="blk gar"/></svg>
+          <span class="n">6</span>Garbage
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="key">
+    <b>In the text:</b>
+    <span><button class="t" data-t="cell" style="color:var(--acc)">word</button> a new word, click it</span>
+    <span><code class="k1">req</code> a variable or a function</span>
+    <span><code class="k2">order 42</code> a block of data</span>
+    <span><mark>the thing to remember</mark></span>
+  </p>
+  <p class="note">You move with the buttons or the arrow keys.</p>
+</section>
+
+<!-- 1 -->
+<section class="step" data-title="Cells" data-terms="cell address">
+  <h2>Memory is a row of numbered <span class="c-acc">cells</span></h2>
+  <div class="pic">
+    <svg viewBox="0 20 1140 130" role="img" aria-label="A row of 16 memory cells with the addresses 0 to 15 written above them.">
+      <text x="80" y="58" class="s r">address</text>
+      <text x="80" y="105" class="s r">cell</text>
+      <text x="120" y="58" class="a">0</text><rect x="91" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="0"/>
+      <text x="180" y="58" class="a">1</text><rect x="151" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="1"/>
+      <text x="240" y="58" class="a">2</text><rect x="211" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="2"/>
+      <text x="300" y="58" class="a">3</text><rect x="271" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="3"/>
+      <text x="360" y="58" class="a">4</text><rect x="331" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="4"/>
+      <text x="420" y="58" class="a">5</text><rect x="391" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="5"/>
+      <text x="480" y="58" class="a">6</text><rect x="451" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="6"/>
+      <text x="540" y="58" class="a">7</text><rect x="511" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="7"/>
+      <text x="600" y="58" class="a">8</text><rect x="571" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="8"/>
+      <text x="660" y="58" class="a">9</text><rect x="631" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="9"/>
+      <text x="720" y="58" class="a">10</text><rect x="691" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="10"/>
+      <text x="780" y="58" class="a">11</text><rect x="751" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="11"/>
+      <text x="840" y="58" class="a">12</text><rect x="811" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="12"/>
+      <text x="900" y="58" class="a">13</text><rect x="871" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="13"/>
+      <text x="960" y="58" class="a">14</text><rect x="931" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="14"/>
+      <text x="1020" y="58" class="a">15</text><rect x="991" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="15"/>
+    </svg>
+  </div>
+    <div class="say">
+      <p>A program keeps its data in memory. Memory is a long row of <button class="t" data-t="cell">cells</button>.</p>
+      <p><mark>Every cell has a number</mark>, its <button class="t" data-t="address">address</button>, so the program can find it again.</p>
+    </div>
+    <div class="try" data-answer="5">
+      <p class="lbl">Your turn</p>
+      <p class="q">Click the cell with address 5, in the picture.</p>
+      <p class="why"><b class="verdict"></b> Addresses start at 0, so address 5 is the sixth cell.</p>
+    </div>
+</section>
+
+<!-- 2 -->
+<section class="step" data-title="Blocks" data-terms="block">
+  <h2>Data that needs several cells takes a <span class="c-acc">block</span></h2>
+  <div class="pic">
+    <svg class="before" viewBox="0 20 1140 160" role="img" aria-label="The same row. The cells 2, 3 and 4 are joined into one block that holds order 42.">
+      <use href="#row"/>
+      <rect x="211" y="71" width="178" height="58" rx="9" class="blk new"/>
+      <text x="300" y="106" class="m c bold k2">order 42</text>
+    </svg>
+    <svg class="after" viewBox="0 20 1140 160" role="img" aria-label="The same row. The address 2 above the first cell of the block is marked as the block's address, and the block is 3 cells long.">
+      <use href="#row"/>
+      <rect x="211" y="71" width="178" height="58" rx="9" class="blk new"/>
+      <text x="300" y="106" class="m c bold k2">order 42</text>
+      <rect x="224" y="41" width="32" height="24" rx="12" class="pill"/>
+      <text x="240" y="58" class="m c w bold">2</text>
+      <text x="262" y="35" class="s ac bold">the block's address</text>
+      <path d="M213 140 v8 h174 v-8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <text x="300" y="168" class="s c">3 cells long</text>
+    </svg>
+  </div>
+    <div class="say">
+      <p>Most data is bigger than one cell. It gets <mark>several cells next to each other</mark>: a <button class="t" data-t="block">block</button>.</p>
+      <p>Here an order, <code class="k2">order 42</code>, takes 3 cells.</p>
+      <p class="note">Made-up example. Real blocks are bigger.</p>
+    </div>
+    <div class="try" data-answer="a">
+      <p class="lbl">Your turn</p>
+      <p class="q">The program wants to find this block again later. What is enough to write down?</p>
+      <div class="opts">
+        <button data-opt="a">The address 2, where it starts</button>
+        <button data-opt="b">The address 4, where it ends</button>
+        <button data-opt="c">All three: 2, 3 and 4</button>
+      </div>
+      <p class="why"><b class="verdict"></b> A block is found by the address of its first cell: 2. The program also knows the block is 3 cells long, so it never needs the other addresses.</p>
+    </div>
+</section>
+
+<!-- 3 -->
+<section class="step" data-title="Pointers" data-terms="variable pointer">
+  <h2>A <span class="c-acc">pointer</span> is an address kept in a <span class="c-k1">variable</span></h2>
+  <div class="pic">
+    <svg class="before" viewBox="0 20 1140 250" role="img" aria-label="The same row and block. Below it a variable named req holds the value 2, and an arrow goes from it to the block at address 2.">
+      <use href="#row"/>
+      <rect x="211" y="71" width="178" height="58" rx="9" class="blk"/>
+      <text x="300" y="106" class="m c bold k2">order 42</text>
+      <rect x="224" y="41" width="32" height="24" rx="12" class="pill"/>
+      <text x="240" y="58" class="m c w bold">2</text>
+      <text x="201" y="221" class="m r bold k1">req</text>
+      <rect x="211" y="194" width="100" height="42" rx="8" class="box"/>
+      <text x="261" y="221" class="m c bold">2</text>
+      <text x="261" y="256" class="s c">variable</text>
+      <path d="M261 192 C 261 165, 232 165, 232 136" class="ar acc" marker-end="url(#ah-acc)"/>
+      <text x="222" y="170" class="s r ac bold">pointer</text>
+    </svg>
+    <svg class="after" viewBox="0 20 1140 250" role="img" aria-label="A second variable r2 also holds 2. Two arrows now go to the one block at address 2.">
+      <use href="#row"/>
+      <rect x="211" y="71" width="178" height="58" rx="9" class="blk"/>
+      <text x="300" y="106" class="m c bold k2">order 42</text>
+      <rect x="224" y="41" width="32" height="24" rx="12" class="pill"/>
+      <text x="240" y="58" class="m c w bold">2</text>
+      <text x="201" y="221" class="m r bold k1">req</text>
+      <rect x="211" y="194" width="100" height="42" rx="8" class="box"/>
+      <text x="261" y="221" class="m c bold">2</text>
+      <path d="M261 192 C 261 165, 232 165, 232 136" class="ar" marker-end="url(#ah)"/>
+      <text x="441" y="221" class="m r bold k1">r2</text>
+      <rect x="451" y="194" width="100" height="42" rx="8" class="frame-new"/>
+      <text x="501" y="221" class="m c bold">2</text>
+      <path d="M501 192 C 501 150, 264 178, 258 136" class="ar acc" marker-end="url(#ah-acc)"/>
+      <text x="565" y="221" class="s ac bold">the same address, so the same block</text>
+    </svg>
+  </div>
+    <div class="say">
+      <p>A <button class="t" data-t="variable">variable</button> is a named box that holds one value. Here <code class="k1">req</code> holds 2, the address of the block.</p>
+      <p><mark>A value that is an address</mark> is a <button class="t" data-t="pointer">pointer</button>. We draw it as an arrow to the block.</p>
+    </div>
+    <div class="try" data-answer="a">
+      <p class="lbl">Your turn</p>
+      <p class="q">The program copies <code class="k1">req</code> into a second variable, <code class="k1">r2</code>. How many <code class="k2">order 42</code> blocks are there now?</p>
+      <div class="opts">
+        <button data-opt="a">One</button>
+        <button data-opt="b">Two</button>
+      </div>
+      <p class="why"><b class="verdict"></b> Copying a pointer copies the address, not the block. Now <span class="c-acc">two pointers lead to the same block</span>.</p>
+    </div>
+</section>
+
+<!-- 4 -->
+<section class="step" data-title="Stack" data-terms="stack frame">
+  <h2><span class="c-k1">Variables</span> live on the <span class="c-k1">stack</span>, one frame per running function</h2>
+  <div class="pic">
+    <svg class="before" viewBox="0 26 1140 270" role="img" aria-label="Memory in two areas. On the left the stack, with one frame for main() that holds the variable config. On the right the heap, faded, for step 5.">
+      <use href="#stackbox"/>
+      <use href="#f-main"/>
+      <g opacity="0.4">
+        <use href="#heap"/>
+        <use href="#b-settings"/>
+        <path d="M282 248 L436 243" class="ar" marker-end="url(#ah)"/>
+      </g>
+      <text x="420" y="62" class="s">step 5</text>
+    </svg>
+    <svg class="after" viewBox="0 26 1140 270" role="img" aria-label="A new frame for handleRequest() sits on top of the frame of main(). Its variable req is still empty.">
+      <use href="#stackbox"/>
+      <use href="#f-main"/>
+      <text x="294" y="107" class="s r ac bold">new frame, on top</text>
+      <rect x="56" y="116" width="238" height="72" rx="10" class="frame-new"/>
+      <text x="70" y="138" class="ms k1">handleRequest()</text>
+      <text x="70" y="169" class="m bold k1">req</text>
+      <rect x="196" y="150" width="84" height="28" rx="6" fill="#fff" stroke="#64748b" stroke-width="1.2"/>
+      <text x="238" y="169" class="s c it">empty</text>
+      <g opacity="0.4">
+        <use href="#heap"/>
+        <use href="#b-settings"/>
+        <path d="M282 248 L436 243" class="ar" marker-end="url(#ah)"/>
+      </g>
+      <text x="420" y="62" class="s">step 5</text>
+    </svg>
+  </div>
+    <div class="say">
+      <p>Variables need a place too. They live in an area of memory called the <button class="t" data-t="stack">stack</button>.</p>
+      <p><mark>Every function that is running has a <button class="t" data-t="frame">frame</button> there</mark>, with its variables. Right now only <code class="k1">main()</code> runs. Its variable <code class="k1">config</code> points into the other area, which is step 5.</p>
+    </div>
+    <div class="try" data-answer="a">
+      <p class="lbl">Your turn</p>
+      <p class="q"><code class="k1">main()</code> calls the function <code class="k1">handleRequest()</code>. What happens on the stack?</p>
+      <div class="opts">
+        <button data-opt="a">A new frame is put on top</button>
+        <button data-opt="b">Its variables are added inside the frame of main()</button>
+        <button data-opt="c">Nothing changes</button>
+      </div>
+      <p class="why"><b class="verdict"></b> A call puts a new frame on top. When the function returns, its frame is removed again, with every variable in it. <span class="c-good">Nobody has to clean the stack.</span></p>
+    </div>
+</section>
+
+<!-- 5 -->
+<section class="step" data-title="Heap" data-terms="heap allocate">
+  <h2><span class="c-k2">Blocks</span> live on the <span class="c-k2">heap</span></h2>
+  <div class="pic">
+    <svg class="before" viewBox="0 26 1140 270" role="img" aria-label="The stack has two frames. req in handleRequest() holds 2 and points to the new block order 42 on the heap. order 42 points to the block items. config in main() points to the block settings.">
+      <use href="#stackbox"/>
+      <use href="#f-main"/>
+      <use href="#f-req"/>
+      <use href="#heap"/>
+      <text x="540" y="77" class="s c ac bold">allocated: 3 cells at address 2</text>
+      <rect x="481" y="85" width="118" height="38" rx="7" class="blk new"/>
+      <text x="489" y="109" class="ms mu">2</text>
+      <text x="538" y="109" class="m c bold k2">order 42</text>
+      <use href="#b-items"/>
+      <use href="#b-settings"/>
+      <path d="M282 164 C 340 164, 420 104, 476 104" class="ar acc" marker-end="url(#ah-acc)"/>
+      <circle cx="588" cy="104" r="4" fill="#475569"/>
+      <path d="M588 104 C 700 100, 800 92, 818 126" class="ar" marker-end="url(#ah)"/>
+      <path d="M282 248 L436 243" class="ar" marker-end="url(#ah)"/>
+    </svg>
+    <svg class="after" viewBox="0 26 1140 270" role="img" aria-label="handleRequest() returned and its frame is removed, with req. The block order 42 is still on the heap, and no pointer leads to it.">
+      <use href="#stackbox"/>
+      <use href="#f-main"/>
+      <use href="#f-gone"/>
+      <use href="#heap"/>
+      <text x="540" y="77" class="s c o bold">still here, and nothing points to it</text>
+      <rect x="481" y="85" width="118" height="38" rx="7" class="blk"/>
+      <text x="489" y="109" class="ms mu">2</text>
+      <text x="538" y="109" class="m c bold k2">order 42</text>
+      <use href="#b-items"/>
+      <use href="#b-settings"/>
+      <path d="M296 160 C 340 164, 420 104, 476 104" class="ar lost"/>
+      <path d="M371 125 l16 18 M387 125 l-16 18" class="x"/>
+      <circle cx="588" cy="104" r="4" fill="#475569"/>
+      <path d="M588 104 C 700 100, 800 92, 818 126" class="ar" marker-end="url(#ah)"/>
+      <path d="M282 248 L436 243" class="ar" marker-end="url(#ah)"/>
+    </svg>
+  </div>
+    <div class="say">
+      <p>The other area is the <button class="t" data-t="heap">heap</button>. To get room for an order, <code class="k1">handleRequest()</code> <button class="t" data-t="allocate">allocates</button>: it <mark>asks the heap for a block and gets back the address</mark>, 2. It keeps that address in <code class="k1">req</code>.</p>
+      <p>A block can hold pointers too: <code class="k2">order 42</code> points to <code class="k2">items</code>.</p>
+    </div>
+    <div class="try" data-answer="b">
+      <p class="lbl">Your turn</p>
+      <p class="q"><code class="k1">handleRequest()</code> returns, so its frame is removed, with <code class="k1">req</code> in it. What happens to the block <code class="k2">order 42</code>?</p>
+      <div class="opts">
+        <button data-opt="a">It is removed together with the frame</button>
+        <button data-opt="b">It stays on the heap</button>
+        <button data-opt="c">It moves into the frame of main()</button>
+      </div>
+      <p class="why"><b class="verdict"></b> Removing a frame removes only the variables in it. The block stays on the heap and still takes 3 cells. But <span class="c-bad">the only pointer to it is gone</span>.</p>
+    </div>
+</section>
+
+<!-- 6 -->
+<section class="step" data-title="Garbage" data-terms="reachable garbage">
+  <h2>A block the program can no longer reach is <span class="c-bad">garbage</span></h2>
+  <div class="pic">
+    <svg class="before" viewBox="0 26 1140 270" role="img" aria-label="After the return. Only main() is on the stack. config points to settings. order 42 still points to items, and no variable points to order 42.">
+      <use href="#stackbox"/>
+      <use href="#f-main"/>
+      <use href="#f-gone"/>
+      <use href="#heap"/>
+      <rect x="481" y="85" width="118" height="38" rx="7" class="blk"/>
+      <text x="489" y="109" class="ms mu">2</text>
+      <text x="538" y="109" class="m c bold k2">order 42</text>
+      <use href="#b-items"/>
+      <use href="#b-settings"/>
+      <path d="M296 160 C 340 164, 420 104, 476 104" class="ar lost"/>
+      <path d="M371 125 l16 18 M387 125 l-16 18" class="x"/>
+      <circle cx="588" cy="104" r="4" fill="#475569"/>
+      <path d="M588 104 C 700 100, 800 92, 818 126" class="ar" marker-end="url(#ah)"/>
+      <path d="M282 248 L436 243" class="ar" marker-end="url(#ah)"/>
+    </svg>
+    <svg class="after" viewBox="0 26 1140 270" role="img" aria-label="order 42 and items are marked as garbage: 8 cells still taken. settings is marked as reachable from config.">
+      <use href="#stackbox"/>
+      <use href="#f-main"/>
+      <use href="#f-gone"/>
+      <use href="#heap"/>
+      <text x="1088" y="62" class="s r"><tspan fill="#c2410c" font-weight="700">garbage: 2 blocks, 8 cells still taken</tspan><tspan dx="14" fill="#15803d" font-weight="700">reachable: 1 block</tspan></text>
+      <rect x="481" y="85" width="118" height="38" rx="7" class="blk gar"/>
+      <text x="489" y="109" class="ms o">2</text>
+      <text x="538" y="109" class="m c bold o">order 42</text>
+      <rect x="721" y="131" width="198" height="38" rx="7" class="blk gar"/>
+      <text x="731" y="155" class="ms o">24</text>
+      <text x="820" y="155" class="m c bold o">items</text>
+      <rect x="441" y="223" width="158" height="38" rx="7" class="blk ok"/>
+      <text x="451" y="247" class="ms g">49</text>
+      <text x="520" y="247" class="m c bold g">settings</text>
+      <path d="M296 160 C 340 164, 420 104, 476 104" class="ar lost"/>
+      <path d="M371 125 l16 18 M387 125 l-16 18" class="x"/>
+      <circle cx="588" cy="104" r="4" fill="#c2410c"/>
+      <path d="M588 104 C 700 100, 800 92, 818 126" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4"/>
+      <path d="M282 248 L436 243" class="ar ok" marker-end="url(#ah-good)"/>
+    </svg>
+  </div>
+    <div class="say">
+      <p>A block is <button class="t" data-t="reachable">reachable</button> when you can get to it by starting at a variable and following pointers. <code class="k2">settings</code> is reachable: <code class="k1">config</code> points to it.</p>
+      <p>A block that is not reachable is <button class="t" data-t="garbage">garbage</button>. The program can never use it again, but <mark>it still takes up its cells</mark>.</p>
+    </div>
+    <div class="try" data-answer="a">
+      <p class="lbl">Your turn</p>
+      <p class="q"><code class="k2">items</code> still has a pointer to it, from <code class="k2">order 42</code>. Is <code class="k2">items</code> garbage?</p>
+      <div class="opts">
+        <button data-opt="a">Yes</button>
+        <button data-opt="b">No</button>
+      </div>
+      <p class="why"><b class="verdict"></b> It is garbage. No variable leads to <code class="k2">order 42</code>, so nothing leads to <code class="k2">items</code> either. <span class="c-bad">A pointer from one garbage block does not save another.</span></p>
+    </div>
+</section>
+
+<!-- check -->
+<section class="step" data-kind="check" data-title="Check">
+  <h2>Check: three questions, from memory</h2>
+  <div class="check">
+    <div class="try" data-answer="b">
+      <p class="lbl">Question 1</p>
+      <p class="q">What does a pointer hold?</p>
+      <div class="opts">
+        <button data-opt="a">A copy of the block</button>
+        <button data-opt="b">The address of the block</button>
+        <button data-opt="c">The name of the block</button>
+      </div>
+      <p class="why"><b class="verdict"></b> A pointer is an address. Copying it does not copy the block.</p>
+    </div>
+    <div class="try" data-answer="a">
+      <p class="lbl">Question 2</p>
+      <p class="q">A function returns. What is removed by itself?</p>
+      <div class="opts">
+        <button data-opt="a">Its frame on the stack</button>
+        <button data-opt="b">The blocks it allocated on the heap</button>
+        <button data-opt="c">Both</button>
+      </div>
+      <p class="why"><b class="verdict"></b> Only the frame, with its variables. The blocks stay on the heap.</p>
+    </div>
+    <div class="try" data-answer="c">
+      <p class="lbl">Question 3</p>
+      <p class="q">When is a block garbage?</p>
+      <div class="opts">
+        <button data-opt="a">When the function that allocated it has returned</button>
+        <button data-opt="b">When no pointer points to it</button>
+        <button data-opt="c">When no variable leads to it, directly or through other blocks</button>
+      </div>
+      <p class="why"><b class="verdict"></b> What counts is whether the program can still reach it. A block with a pointer to it is still garbage when that pointer comes from garbage.</p>
+    </div>
+  </div>
+  <div class="sayit">
+    <h3>You can now say it</h3>
+    <p><mark>Garbage is a block on the heap that the program can no longer reach</mark> from any of its variables. It appears when the last pointer to it goes away, for example when a function returns and its frame is removed. It keeps its cells until something frees them.</p>
+    <p class="note">Next, not built yet: lesson 2, how a garbage collector finds and frees garbage. Lesson 3, how Rust does without a collector.</p>
+    <details>
+      <summary>What this lesson simplifies</summary>
+      <ul>
+        <li>A real cell is one byte, and real blocks and addresses are much bigger. A real address looks like <code>0xc000012080</code>.</li>
+        <li>Global variables are starting points too, not only the variables on the stack.</li>
+        <li>Each language decides what goes on the heap. In Go the compiler decides, and a value that never leaves its function can stay on the stack.</li>
+        <li>The example (<code class="k2">order 42</code>, the function names, the addresses) is made up.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<div class="nav">
+  <button type="button" id="back">&larr; Back</button>
+  <button type="button" id="next">Next</button>
+</div>
+
+</div>
+
+<!-- One entry per word: the word, a small picture, one sentence. -->
+<div id="glossary">
+  <div class="def" data-t="cell">
+    <h4>cell</h4>
+    <svg viewBox="0 0 300 70"><rect x="42" y="18" width="40" height="40" rx="6" class="mc"/><rect x="86" y="18" width="40" height="40" rx="6" class="mc"/><rect x="130" y="18" width="40" height="40" rx="6" class="blk new"/><rect x="174" y="18" width="40" height="40" rx="6" class="mc"/><rect x="218" y="18" width="40" height="40" rx="6" class="mc"/></svg>
+    <p>The smallest piece of memory. One cell holds one small number.</p>
+    <p class="small">In a real computer a cell is one byte.</p>
+  </div>
+  <div class="def" data-t="address">
+    <h4>address</h4>
+    <svg viewBox="0 0 300 70"><text x="62" y="20" class="a">0</text><text x="106" y="20" class="a">1</text><rect x="136" y="4" width="28" height="22" rx="11" class="pill"/><text x="150" y="20" class="m c w bold">2</text><text x="194" y="20" class="a">3</text><text x="238" y="20" class="a">4</text><rect x="42" y="28" width="40" height="38" rx="6" class="mc"/><rect x="86" y="28" width="40" height="38" rx="6" class="mc"/><rect x="130" y="28" width="40" height="38" rx="6" class="mc"/><rect x="174" y="28" width="40" height="38" rx="6" class="mc"/><rect x="218" y="28" width="40" height="38" rx="6" class="mc"/></svg>
+    <p>The number of a cell. It says where in memory the cell is.</p>
+    <p class="small">Addresses start at 0.</p>
+  </div>
+  <div class="def" data-t="block">
+    <h4>block</h4>
+    <svg viewBox="0 0 300 70"><rect x="42" y="18" width="40" height="40" rx="6" class="mc"/><rect x="86" y="18" width="128" height="40" rx="6" class="blk new"/><text x="150" y="43" class="m c bold k2">order 42</text><rect x="218" y="18" width="40" height="40" rx="6" class="mc"/></svg>
+    <p>Cells next to each other that hold one piece of data. Its address is the address of its first cell.</p>
+  </div>
+  <div class="def" data-t="variable">
+    <h4>variable</h4>
+    <svg viewBox="0 0 300 70"><text x="116" y="41" class="m r bold k1">req</text><rect x="126" y="16" width="90" height="40" rx="8" class="frame-new"/><text x="171" y="41" class="m c bold">2</text></svg>
+    <p>A named box in the program that holds one value.</p>
+  </div>
+  <div class="def" data-t="pointer">
+    <h4>pointer</h4>
+    <svg viewBox="0 0 300 70"><rect x="24" y="16" width="70" height="40" rx="8" class="box"/><text x="59" y="41" class="m c bold">2</text><path d="M96 36 H166" class="ar acc" marker-end="url(#ah-acc)"/><rect x="170" y="16" width="106" height="40" rx="6" class="blk"/><text x="223" y="41" class="m c bold k2">order 42</text></svg>
+    <p>A value that is an address. It tells the program where a block is. Drawn as an arrow.</p>
+  </div>
+  <div class="def" data-t="stack">
+    <h4>stack</h4>
+    <svg viewBox="0 0 300 70"><rect x="80" y="4" width="140" height="62" rx="8" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="88" y="10" width="124" height="24" rx="5" class="box"/><text x="150" y="27" class="ms c k1">handleRequest()</text><rect x="88" y="38" width="124" height="24" rx="5" class="box"/><text x="150" y="55" class="ms c k1">main()</text></svg>
+    <p>The area of memory where running functions keep their variables. It grows on a call and shrinks on a return.</p>
+  </div>
+  <div class="def" data-t="frame">
+    <h4>frame</h4>
+    <svg viewBox="0 0 300 70"><rect x="80" y="4" width="140" height="62" rx="8" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="88" y="10" width="124" height="24" rx="5" class="frame-new"/><text x="150" y="27" class="ms c k1">handleRequest()</text><rect x="88" y="38" width="124" height="24" rx="5" class="box"/><text x="150" y="55" class="ms c k1">main()</text></svg>
+    <p>The part of the stack that belongs to one function call. It holds that call's variables and is removed when the function returns.</p>
+  </div>
+  <div class="def" data-t="heap">
+    <h4>heap</h4>
+    <svg viewBox="0 0 300 70"><rect x="20" y="4" width="260" height="62" rx="8" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="30" y="10" width="26" height="22" rx="4" class="mc"/><rect x="60" y="10" width="86" height="22" rx="4" class="blk"/><rect x="150" y="10" width="26" height="22" rx="4" class="mc"/><rect x="180" y="10" width="26" height="22" rx="4" class="mc"/><rect x="210" y="10" width="26" height="22" rx="4" class="mc"/><rect x="240" y="10" width="26" height="22" rx="4" class="mc"/><rect x="30" y="38" width="26" height="22" rx="4" class="mc"/><rect x="60" y="38" width="26" height="22" rx="4" class="mc"/><rect x="90" y="38" width="26" height="22" rx="4" class="mc"/><rect x="120" y="38" width="116" height="22" rx="4" class="blk"/><rect x="240" y="38" width="26" height="22" rx="4" class="mc"/></svg>
+    <p>The area of memory for blocks. A block here can stay after the function that made it has returned.</p>
+  </div>
+  <div class="def" data-t="allocate">
+    <h4>allocate</h4>
+    <svg viewBox="0 0 300 70"><rect x="42" y="24" width="40" height="38" rx="6" class="mc"/><rect x="86" y="24" width="128" height="38" rx="6" class="blk new"/><text x="150" y="48" class="m c bold k2">new block</text><rect x="218" y="24" width="40" height="38" rx="6" class="mc"/><text x="150" y="16" class="s c ac bold">3 free cells become a block</text></svg>
+    <p>To ask the heap for a new block. The program gets the block's address back.</p>
+  </div>
+  <div class="def" data-t="reachable">
+    <h4>reachable</h4>
+    <svg viewBox="0 0 300 70"><rect x="14" y="16" width="64" height="40" rx="8" class="box"/><text x="46" y="41" class="m c bold k1">config</text><path d="M80 36 H118" class="ar ok" marker-end="url(#ah-good)"/><rect x="122" y="16" width="72" height="40" rx="6" class="blk ok"/><path d="M196 36 H222" class="ar ok" marker-end="url(#ah-good)"/><rect x="226" y="16" width="60" height="40" rx="6" class="blk ok"/></svg>
+    <p>A block is reachable when you can get to it by starting at a variable and following pointers.</p>
+  </div>
+  <div class="def" data-t="garbage">
+    <h4>garbage</h4>
+    <svg viewBox="0 0 300 70"><rect x="14" y="16" width="64" height="40" rx="8" class="ghost"/><path d="M82 36 H140" class="ar lost"/><path d="M103 28 l14 16 M117 28 l-14 16" class="x"/><rect x="146" y="16" width="130" height="40" rx="6" class="blk gar"/><text x="211" y="41" class="m c bold o">order 42</text></svg>
+    <p>A block that is no longer reachable. The program cannot use it, but it still takes up its cells.</p>
+  </div>
+</div>
+<div id="card" hidden></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  document.documentElement.classList.add('js');
+
+  const steps = $$('.step'), dots = $('.dots'), where = $('.where'), card = $('#card');
+  const wordlist = $('#wordlist'), list = $('.list', wordlist), nav = $('.nav');
+  const back = $('#back'), next = $('#next');
+  const lessons = steps.filter(s => !s.dataset.kind);
+  let cur = 0, reached = 0;
+
+  // the step that introduces each word
+  const termStep = {};
+  steps.forEach((s, i) => (s.dataset.terms || '').split(/\s+/).filter(Boolean).forEach(t => { termStep[t] = i; }));
+  const defs = {};
+  $$('#glossary .def').forEach(d => { defs[d.dataset.t] = d; });
+
+  steps.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.title = s.dataset.title;
+    b.addEventListener('click', () => go(i));
+    dots.append(b);
+  });
+  Object.keys(defs).forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 't chip'; b.dataset.t = t; b.textContent = t;
+    list.append(b);
+  });
+
+  const done = s => $$('.try', s).every(t => t.dataset.done);
+
+  function render() {
+    const s = steps[cur], kind = s.dataset.kind;
+    steps.forEach((x, i) => x.classList.toggle('on', i === cur));
+    $$('button', dots).forEach((b, i) => {
+      b.classList.toggle('cur', i === cur);
+      b.classList.toggle('done', i !== cur && !steps[i].dataset.kind && done(steps[i]));
+    });
+    where.textContent = kind === 'intro' ? '' : kind === 'check' ? 'Check' : 'Step ' + (lessons.indexOf(s) + 1) + ' of ' + lessons.length + ': ' + s.dataset.title;
+    back.disabled = cur === 0;
+    next.disabled = cur === steps.length - 1;
+    next.textContent = kind === 'intro' ? 'Start \u2192' : 'Next \u2192';
+    next.classList.toggle('primary', kind === 'intro' || done(s));
+    nav.classList.toggle('wide', kind === 'check');
+    nav.classList.toggle('start', kind === 'intro');
+    $$('.t', list).forEach(b => b.classList.toggle('later', termStep[b.dataset.t] > reached));
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+
+  function go(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    reached = Math.max(reached, cur);
+    closeCard(); wordlist.hidden = true;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function answer(tryEl, opt) {
+    if (tryEl.dataset.done) return;
+    const step = tryEl.closest('.step');
+    const ok = opt === tryEl.dataset.answer;
+    tryEl.dataset.done = '1';
+    tryEl.classList.add(ok ? 'ok' : 'no');
+    const picks = $$('.try', step).length === 1 ? $$('.pic [data-opt]', step) : [];
+    [...$$('[data-opt]', tryEl), ...picks].forEach(o => {
+      if (o.dataset.opt === tryEl.dataset.answer) o.classList.add('right');
+      else if (o.dataset.opt === opt) o.classList.add('wrong');
+    });
+    $('.verdict', tryEl).textContent = ok ? 'Yes.' : 'Not quite.';
+    if (done(step)) step.classList.add($$('.try', step).length === 1 ? 'revealed' : 'alldone');
+    render();
+  }
+
+  function openTerm(btn) {
+    const t = btn.dataset.t, d = defs[t];
+    if (!d) return;
+    card.innerHTML = d.innerHTML;
+    const i = termStep[t], f = document.createElement('p');
+    f.className = 'from';
+    if (i === cur) f.textContent = 'New in this step.';
+    else f.innerHTML = (i > cur ? 'Comes in ' : 'From ') + '<button type="button" class="goto" data-go="' + i + '">step ' + (lessons.indexOf(steps[i]) + 1) + ': ' + steps[i].dataset.title + '</button>';
+    card.append(f);
+    card.hidden = false;
+    const r = btn.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    let left = Math.max(12, Math.min(r.left, innerWidth - w - 12));
+    let top = r.bottom + 8;
+    if (top + h > innerHeight - 8 && r.top - h - 8 > 0) top = r.top - h - 8;
+    card.style.left = left + scrollX + 'px';
+    card.style.top = top + scrollY + 'px';
+  }
+  function closeCard() { card.hidden = true; }
+
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) return go(+g.dataset.go);
+    const t = e.target.closest('[data-t]');
+    if (t && !t.closest('#glossary')) return openTerm(t);
+    if (e.target.closest('#wordsBtn')) { wordlist.hidden = !wordlist.hidden; closeCard(); return; }
+    if (!e.target.closest('#card')) closeCard();
+    if (!e.target.closest('#wordlist')) wordlist.hidden = true;
+    const o = e.target.closest('[data-opt]');
+    if (o) {
+      const step = o.closest('.step');
+      answer(o.closest('.try') || $('.try', step), o.dataset.opt);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeCard(); wordlist.hidden = true; }
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  back.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+
+  // #3 opens the third screen. #3:b answers its question with b. #3:b:heap also opens the word. #3::words opens the word list.
+  const [n, ans, term] = location.hash.slice(1).split(':');
+  cur = Math.max(0, Math.min(steps.length - 1, (parseInt(n, 10) || 1) - 1));
+  reached = cur;
+  render();
+  if (ans) ans.split(',').forEach((a, i) => { const t = $$('.try', steps[cur])[i]; if (t && a) answer(t, a); });
+  if (term === 'words') wordlist.hidden = false;
+  else if (term) { const b = $('.step.on [data-t="' + term + '"]'); if (b) openTerm(b); }
+})();
+</script>
+</body>
+</html>

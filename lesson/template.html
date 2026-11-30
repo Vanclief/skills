@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The question this lesson answers</title>
+<!--
+  Template for the lesson skill. example.html in this directory is a finished lesson.
+
+  Keep the style block, the arrowheads at the top of the body and the script
+  at the end as they are. Replace everything between: the filler text says what
+  goes in each place and never ships.
+
+  What the script reads:
+    .step                    one screen. data-title is its short name.
+    .step[data-kind=intro]   the first screen.   .step[data-kind=check]   the last one.
+    data-terms="a b"         the words this step introduces. Each needs a .def in #glossary.
+    .t[data-t="a"]           a word in the text that opens its .def.
+    .try[data-answer="b"]    the question. Options are [data-opt] inside it,
+                             or shapes with [data-opt] in the picture of the same step.
+    .verdict                 gets "Yes." or "Not quite."
+    svg.before, svg.after    the picture before and after the answer.
+    [data-go="2"]            jumps to that screen (the first screen is 0).
+  To look at one screen: page.html#3 is the third screen, #3:b answers its
+  question with b, #3:b:word also opens that word, #3::words opens the word list.
+-->
+<style>
+  :root {
+    --ink: #1f2937;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    /* look here: what this step adds */
+    --acc: #4338ca;
+    --acc-bg: #eef2ff;
+    --acc-line: #a5b4fc;
+    /* the problem: garbage */
+    --bad: #c2410c;
+    --bad-bg: #fff1e8;
+    /* right, or still in use */
+    --good: #15803d;
+    --good-bg: #e9f7ee;
+    --good-line: #86d19e;
+    --k1: #0e7490;
+    --k1-bg: #e2f4f8;
+    --k2: #a21caf;
+    --k2-bg: #fae8ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 var(--sans); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px 56px; }
+  button { font: inherit; color: inherit; }
+  code { font-family: var(--mono); font-size: 0.92em; background: #f1f5f9; border-radius: 5px; padding: 1px 5px; }
+  /* colour in the text, each with one meaning, the same as in the pictures */
+  code.k1, .c-k1 { color: var(--k1); }         /* the first kind of named thing in this subject */
+  code.k1 { background: var(--k1-bg); }
+  code.k2, .c-k2 { color: var(--k2); }         /* the second kind. Two kinds at most. */
+  code.k2 { background: var(--k2-bg); }
+  .c-acc { color: var(--acc); }                /* the new thing */
+  .c-bad { color: var(--bad); }                /* the problem */
+  .c-good { color: var(--good); }              /* right, still fine */
+  mark { background: linear-gradient(transparent 58%, #fde68a 58%); color: inherit; padding: 0 1px; }  /* the one thing to remember */
+
+  /* .bar: the question, and where you are. Small, so the step below gets the attention. */
+  .bar { display: flex; align-items: center; gap: 18px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 26px; font-size: 14.5px; color: var(--muted); }
+  .bar .title { flex: 1; font-weight: 600; color: #475569; }
+  .bar .where { font-weight: 600; color: var(--ink); }
+  .dots { display: flex; gap: 6px; }
+  .dots button { width: 22px; height: 8px; border-radius: 4px; border: 0; padding: 0; background: #e2e8f0; cursor: pointer; }
+  .dots button.done { background: var(--good-line); }
+  .dots button.cur { background: var(--ink); }
+  #wordsBtn { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 20px; padding: 2px 14px; cursor: pointer; font-size: 14px; font-weight: 600; color: #475569; }
+  #wordlist { position: absolute; right: 28px; width: 380px; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px 16px 16px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); z-index: 9; }
+  #wordlist p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+  #wordlist .list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* .step: one screen. Read it top to bottom: heading, picture, two sentences, question. */
+  .js .step { display: none; }
+  .js .step.on { display: block; }
+  h2 { font-size: 27px; line-height: 1.25; margin: 0 0 16px; letter-spacing: -0.01em; }
+  .pic { background: #f6f7f9; border-radius: 14px; padding: 10px 14px; }
+  .pic svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+  .js .step:not(.revealed) .after, .js .step.revealed .before { display: none; }
+  .say, .try { max-width: 780px; }
+  .say { margin-top: 20px; }
+  .say p { margin: 0 0 8px; font-size: 19px; }
+  .say p.note, .sayit p.note { font-size: 14.5px; color: var(--muted); }
+
+  /* the first screen: the question, how a screen works, and the six steps as small pictures */
+  .intro { padding-top: 30px; }
+  .intro .over { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  .intro h1 { font-size: 40px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .intro .lead { font-size: 19px; margin: 0; color: #475569; }
+  .intro .cols { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; margin-top: 34px; align-items: start; }
+  .intro h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 12px; }
+  .how { list-style: none; margin: 0; padding: 0; }
+  .how li { display: flex; gap: 18px; align-items: center; font-size: 19px; line-height: 1.35; margin: 0 0 14px; }
+  .how svg { flex: none; width: 96px; height: 66px; background: #f6f7f9; border-radius: 12px; }
+  .tour { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tour button { background: #f6f7f9; border: 1.5px solid transparent; border-radius: 12px; padding: 8px 12px 10px; cursor: pointer; text-align: left; font-size: 15px; font-weight: 600; color: #334155; }
+  .tour button:hover { border-color: var(--acc-line); }
+  .tour svg { width: 100%; height: auto; display: block; margin-bottom: 2px; font-family: var(--sans); }
+  .tour .n { color: var(--muted); font-weight: 500; margin-right: 4px; }
+  .intro p.note { font-size: 15px; color: var(--muted); margin: 22px 0 0; }
+  .intro .key { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 15px; color: #475569; margin: 26px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .intro .key b { font-weight: 600; color: var(--muted); }
+
+  /* a word you can click */
+  .t { background: none; border: 0; border-bottom: 2px dotted var(--acc); padding: 0; cursor: pointer; font-weight: 650; }
+  .t:hover { color: var(--acc); }
+  .say .t { color: var(--acc); }
+  .t.chip { border: 1.5px solid var(--acc-line); background: var(--acc-bg); color: var(--acc); border-radius: 20px; padding: 1px 12px; font-size: 14.5px; }
+  .t.chip.later { border-color: var(--line); background: #f8fafc; color: #94a3b8; font-weight: 500; }
+
+  /* .try: "Your turn". The one loud thing on a screen: tinted, with a badge on its edge.
+     It goes calm once answered, so the eye moves back to the picture and the explanation. */
+  .try { position: relative; margin-top: 30px; border: 2px solid var(--acc); background: var(--acc-bg); border-radius: 14px; padding: 26px 20px 18px; box-shadow: 0 6px 0 -2px var(--acc-line); }
+  .try .lbl { position: absolute; top: -14px; left: 16px; margin: 0; display: inline-flex; align-items: center; gap: 7px; background: var(--acc); color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 20px; padding: 4px 13px 4px 6px; }
+  .try .lbl::before { content: "?"; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: var(--acc); font-size: 12.5px; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .try .q { margin: 0 0 12px; font-size: 19px; font-weight: 600; }
+  .try[data-done] { background: #fff; border-color: #cbd5e1; box-shadow: none; }
+  .try[data-done] .lbl { background: #64748b; }
+  .try[data-done] .lbl::before { content: "\2713"; color: #64748b; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opts:has(button:nth-child(3)) { flex-direction: column; align-items: flex-start; }
+  .opts button { text-align: left; background: #fff; border: 1.5px solid var(--acc-line); border-radius: 10px; padding: 8px 16px; cursor: pointer; font-size: 17px; }
+  .opts button:hover { border-color: var(--acc); background: var(--acc-bg); }
+  .try[data-done] .opts button { cursor: default; color: #94a3b8; border-color: var(--line); background: #fff; }
+  .try[data-done] .opts button.right { color: var(--good); border-color: var(--good); background: var(--good-bg); font-weight: 650; }
+  .try[data-done] .opts button.wrong { color: var(--bad); border-color: var(--bad); text-decoration: line-through; }
+  .why { margin: 12px 0 0; font-size: 18px; }
+  .why .verdict { color: var(--good); }
+  .try.no .why .verdict { color: var(--bad); }
+  .js .try:not([data-done]) .why { display: none; }
+
+  /* check: three questions from memory */
+  .check { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .check { margin-top: 26px; }
+  .check .try { margin-top: 0; }
+  .check .try .lbl { padding-left: 13px; }
+  .check .try .lbl::before { display: none; }
+  .check .opts { flex-direction: column; align-items: stretch; }
+  .sayit { margin-top: 18px; border: 2px solid var(--good); background: #f5fbf7; border-radius: 12px; padding: 16px 20px; }
+  .sayit h3 { margin: 0 0 6px; font-size: 18px; color: var(--good); }
+  .sayit p { margin: 6px 0; font-size: 18px; }
+  .js .step:not(.alldone) .sayit { display: none; }
+  details { margin-top: 14px; font-size: 15px; color: #475569; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details li { margin: 4px 0; }
+
+  /* back and next */
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; max-width: 780px; }
+  .nav.wide { max-width: none; }
+  .nav.start { justify-content: flex-start; }
+  .nav.start #back { display: none; }
+  .nav button { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 10px; padding: 9px 22px; cursor: pointer; font-weight: 600; }
+  .nav button:disabled { visibility: hidden; }
+  .nav #back { border-color: transparent; color: var(--muted); padding-left: 0; }
+  .nav button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  /* the card that opens on a word */
+  #glossary { display: none; }
+  #card { position: absolute; width: 330px; background: #fff; border: 1.5px solid var(--acc); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); z-index: 10; }
+  #card h4 { margin: 0 0 8px; font-size: 18px; color: var(--acc); }
+  #card p { margin: 8px 0 0; font-size: 16px; }
+  #card .small { font-size: 13.5px; color: var(--muted); }
+  #card svg { width: 100%; height: auto; display: block; background: #fbfcfd; border: 1px solid var(--line); border-radius: 8px; font-family: var(--sans); }
+  #card .from { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+  #card .goto { background: none; border: 0; padding: 0; cursor: pointer; color: var(--acc); text-decoration: underline; font-size: 13.5px; }
+
+  /* svg text. Each rule names one class only, so it also works inside <use> */
+  text { fill: var(--ink); }
+  text.h { font-size: 17px; font-weight: 650; }
+  text.s { font-size: 13px; fill: var(--muted); }
+  text.m { font-family: var(--mono); font-size: 14px; }
+  text.ms { font-family: var(--mono); font-size: 12.5px; }
+  text.a { font-family: var(--mono); font-size: 14px; fill: var(--muted); text-anchor: middle; }
+  text.c { text-anchor: middle; }
+  text.r { text-anchor: end; }
+  text.mu { fill: var(--muted); }
+  text.ac { fill: var(--acc); }
+  text.o { fill: var(--bad); }
+  text.g { fill: var(--good); }
+  text.w { fill: #fff; }
+  text.k1 { fill: var(--k1); }
+  text.k2 { fill: var(--k2); }
+  text.bold { font-weight: 700; }
+  text.it { font-style: italic; }
+  /* svg shapes */
+  .mc { fill: #fff; stroke: #cbd5e1; stroke-width: 1.2; }
+  .pick { cursor: pointer; }
+  .pick:hover { stroke: var(--acc); stroke-width: 2.5; }
+  .pick.right { fill: var(--good-bg); stroke: var(--good); stroke-width: 2.5; }
+  .pick.wrong { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 2.5; }
+  .blk { fill: #e2e8f0; stroke: #64748b; stroke-width: 1.5; }
+  .blk.new { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 2; }
+  .blk.gar { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 2; stroke-dasharray: 6 4; }
+  .blk.ok { fill: var(--good-bg); stroke: var(--good); stroke-width: 2; }
+  .box { fill: #fff; stroke: #64748b; stroke-width: 1.5; }
+  .frame-new { fill: var(--acc-bg); stroke: var(--acc); stroke-width: 2; }
+  .ghost { fill: none; stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .ar { fill: none; stroke: #475569; stroke-width: 2; }
+  .ar.acc { stroke: var(--acc); }
+  .ar.ok { stroke: var(--good); }
+  .ar.lost { stroke: #cbd5e1; stroke-dasharray: 5 5; }
+  .x { stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
+  .pill { fill: var(--acc); }
+
+  @media (max-width: 900px) {
+    .check, .intro .cols { grid-template-columns: 1fr; }
+    .bar .title { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared drawings. Text classes here are single-class rules (see the style block). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4338ca"/></marker>
+    <marker id="ah-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+
+    <!-- A drawing that repeats across screens goes here as a <g id="..."> and is placed with <use href="#...">.
+         Inside it, give shapes their own fill and stroke, and give text one class per rule (text.h, text.m ...). -->
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<header class="bar">
+  <span class="title">The question this lesson answers?</span>
+  <span class="where"></span>
+  <span class="dots"></span>
+  <button type="button" id="wordsBtn">Words</button>
+</header>
+<div id="wordlist" hidden>
+  <p>The words of this lesson. Click one to see what it means. The grey ones come later.</p>
+  <div class="list"></div>
+</div>
+
+<main>
+
+<!-- The first screen: the question, how a screen works, the steps as small pictures, the colours. -->
+<section class="step intro" data-kind="intro" data-title="Start">
+  <p class="over">Lesson 1 of 3 &middot; The subject</p>
+  <h1>The question, with its <span class="c-bad">key word</span> in the colour it has in the lesson?</h1>
+  <p class="lead">How many steps, one screen at a time, at your own speed. About how many minutes.</p>
+
+  <div class="cols">
+    <div>
+      <h3>On every screen</h3>
+      <!-- these three stay as they are -->
+      <ol class="how">
+        <li>
+          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="12" y="11" width="72" height="44" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="20" y="26" width="13" height="13" rx="2.5" class="mc"/><rect x="35" y="26" width="28" height="13" rx="2.5" class="blk new"/><rect x="65" y="26" width="13" height="13" rx="2.5" class="mc"/></svg>
+          <span>Look at the picture.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="14" y="20" width="68" height="6" rx="3" fill="#cbd5e1"/><rect x="14" y="34" width="24" height="6" rx="3" fill="#cbd5e1"/><rect x="43" y="34" width="24" height="6" rx="3" fill="#4338ca"/><path d="M43 45 H67" stroke="#4338ca" stroke-width="2" stroke-dasharray="2 3"/></svg>
+          <span>Read the two sentences under it.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="14" y="13" width="68" height="17" rx="8.5" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="26" y="19" width="30" height="5" rx="2.5" fill="#cbd5e1"/><rect x="14" y="36" width="68" height="17" rx="8.5" fill="#e9f7ee" stroke="#15803d" stroke-width="1.5"/><path d="M22 44.5 l3.5 3.5 l6 -7" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="42" width="34" height="5" rx="2.5" fill="#86d19e"/></svg>
+          <span>Answer the question. The picture then shows what happens.</span>
+        </li>
+      </ol>
+    </div>
+
+    <div>
+      <h3>The 2 steps</h3>
+      <!-- one small picture per step, drawn with the shapes and colours that step uses. viewBox 0 0 150 64. -->
+      <div class="tour">
+        <button type="button" data-go="1">
+          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="39" y="21" width="22" height="22" rx="4" class="mc"/><rect x="63" y="21" width="22" height="22" rx="4" class="blk new"/><rect x="87" y="21" width="22" height="22" rx="4" class="mc"/></svg>
+          <span class="n">1</span>First step
+        </button>
+        <button type="button" data-go="2">
+          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="26" y="21" width="34" height="22" rx="4" class="box"/><path d="M62 32 H84" class="ar acc" style="stroke-width:1.4" marker-end="url(#ah-acc)"/><rect x="88" y="21" width="40" height="22" rx="4" class="blk"/></svg>
+          <span class="n">2</span>Second step
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- the colours this lesson uses in its text. Leave out the ones it does not use. -->
+  <p class="key">
+    <b>In the text:</b>
+    <span><button class="t" data-t="word-one" style="color:var(--acc)">word</button> a new word, click it</span>
+    <span><code class="k1">name</code> the first kind of named thing</span>
+    <span><code class="k2">name</code> the second kind</span>
+    <span><mark>the thing to remember</mark></span>
+  </p>
+  <p class="note">You move with the buttons or the arrow keys.</p>
+</section>
+
+<!-- A step: one idea. A heading that states it, one picture, two sentences (three at most),
+     at most two new words, one question. Here the answer is a click in the picture. -->
+<section class="step" data-title="First step" data-terms="word-one">
+  <h2>The idea of this step as a whole sentence, its key word <span class="c-acc">in colour</span></h2>
+  <div class="pic">
+    <!-- A picture on a 1140-wide viewBox. SVG text does not wrap.
+         text.h 17px: about 9.5px per character. text.s 13px: about 7px. text.m 14px mono: about 8.5px.
+         A shape with data-opt is an answer the reader can click. -->
+    <svg viewBox="0 20 1140 130" role="img" aria-label="What this picture shows, in one sentence.">
+      <text x="80" y="105" class="s r">label</text>
+      <text x="120" y="58" class="a">0</text><rect x="91" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="0"/>
+      <text x="180" y="58" class="a">1</text><rect x="151" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="1"/>
+      <text x="240" y="58" class="a">2</text><rect x="211" y="71" width="58" height="58" rx="8" class="mc pick" data-opt="2"/>
+    </svg>
+  </div>
+  <div class="say">
+    <p>The first sentence, with <button class="t" data-t="word-one">the new word</button> in it.</p>
+    <p><mark>The one thing to remember</mark>, and the rest of the second sentence.</p>
+  </div>
+  <div class="try" data-answer="1">
+    <p class="lbl">Your turn</p>
+    <p class="q">Something to do in the picture: click the one that is ...</p>
+    <p class="why"><b class="verdict"></b> Why that one, in one or two sentences.</p>
+  </div>
+</section>
+
+<!-- A step where the answer changes the picture: svg.before, then svg.after.
+     Same layout in both; only what the answer reveals differs. The heading must not give the answer away. -->
+<section class="step" data-title="Second step" data-terms="word-two">
+  <h2>The idea of this step as a whole sentence</h2>
+  <div class="pic">
+    <svg class="before" viewBox="0 20 1140 150" role="img" aria-label="The picture before the answer, in one sentence.">
+      <text x="201" y="98" class="m r bold k1">name</text>
+      <rect x="211" y="71" width="100" height="44" rx="8" class="box"/>
+      <text x="261" y="98" class="m c bold">value</text>
+      <path d="M313 93 H436" class="ar acc" marker-end="url(#ah-acc)"/>
+      <rect x="441" y="71" width="178" height="44" rx="9" class="blk new"/>
+      <text x="530" y="98" class="m c bold k2">name</text>
+    </svg>
+    <svg class="after" viewBox="0 20 1140 150" role="img" aria-label="The picture after the answer, in one sentence.">
+      <rect x="211" y="71" width="100" height="44" rx="8" class="ghost"/>
+      <path d="M313 93 H436" class="ar lost"/>
+      <path d="M367 84 l16 18 M383 84 l-16 18" class="x"/>
+      <rect x="441" y="71" width="178" height="44" rx="9" class="blk gar"/>
+      <text x="530" y="98" class="m c bold o">name</text>
+      <text x="530" y="140" class="s c o bold">what the answer shows</text>
+    </svg>
+  </div>
+  <div class="say">
+    <p>The first sentence, with <button class="t" data-t="word-two">the new word</button> and a <code class="k1">name</code> from the picture.</p>
+    <p>The second sentence, about <code class="k2">name</code>, with <mark>the one thing to remember</mark>.</p>
+    <p class="note">Made-up example, if it is one.</p>
+  </div>
+  <div class="try" data-answer="b">
+    <p class="lbl">Your turn</p>
+    <p class="q">What happens next? Ask before you tell.</p>
+    <div class="opts">
+      <button data-opt="a">What most people would guess, when that is wrong</button>
+      <button data-opt="b">What really happens</button>
+      <button data-opt="c">Another answer someone could believe</button>
+    </div>
+    <p class="why"><b class="verdict"></b> Why, in one or two sentences. <span class="c-bad">The part that surprises</span> can carry a colour.</p>
+  </div>
+</section>
+
+<!-- The last screen: three questions answered from memory, with no picture.
+     Then the answer to the lesson's question, and what the lesson simplified. -->
+<section class="step" data-kind="check" data-title="Check">
+  <h2>Check: three questions, from memory</h2>
+  <div class="check">
+    <div class="try" data-answer="b">
+      <p class="lbl">Question 1</p>
+      <p class="q">A question about the first idea?</p>
+      <div class="opts">
+        <button data-opt="a">A wrong answer someone could believe</button>
+        <button data-opt="b">The right answer</button>
+        <button data-opt="c">A wrong answer someone could believe</button>
+      </div>
+      <p class="why"><b class="verdict"></b> Why, in one sentence.</p>
+    </div>
+    <div class="try" data-answer="a">
+      <p class="lbl">Question 2</p>
+      <p class="q">A question about the second idea?</p>
+      <div class="opts">
+        <button data-opt="a">The right answer</button>
+        <button data-opt="b">A wrong answer someone could believe</button>
+      </div>
+      <p class="why"><b class="verdict"></b> Why, in one sentence.</p>
+    </div>
+    <div class="try" data-answer="c">
+      <p class="lbl">Question 3</p>
+      <p class="q">The lesson's own question, asked back?</p>
+      <div class="opts">
+        <button data-opt="a">The answer the reader had before the lesson</button>
+        <button data-opt="b">An answer that is almost right</button>
+        <button data-opt="c">The right answer</button>
+      </div>
+      <p class="why"><b class="verdict"></b> Why the almost-right one is wrong.</p>
+    </div>
+  </div>
+  <div class="sayit">
+    <h3>You can now say it</h3>
+    <p><mark>The answer to the lesson's question</mark>, in two or three sentences the reader could repeat to someone else.</p>
+    <p class="note">Next: the lesson that follows, and whether it is built yet.</p>
+    <details>
+      <summary>What this lesson simplifies</summary>
+      <ul>
+        <li>Each thing the lesson left out or made smaller than it is, and what is true instead.</li>
+        <li>That the example is made up, if it is.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<div class="nav">
+  <button type="button" id="back">&larr; Back</button>
+  <button type="button" id="next">Next</button>
+</div>
+
+</div>
+
+<!-- One .def per word: the word, a small picture on viewBox 0 0 300 70, one sentence in words the reader already has. -->
+<div id="glossary">
+  <div class="def" data-t="word-one">
+    <h4>word one</h4>
+    <svg viewBox="0 0 300 70"><rect x="86" y="15" width="40" height="40" rx="6" class="mc"/><rect x="130" y="15" width="40" height="40" rx="6" class="blk new"/><rect x="174" y="15" width="40" height="40" rx="6" class="mc"/></svg>
+    <p>What it means, in one sentence.</p>
+    <p class="small">One more fact, if the reader will meet it elsewhere.</p>
+  </div>
+  <div class="def" data-t="word-two">
+    <h4>word two</h4>
+    <svg viewBox="0 0 300 70"><rect x="24" y="15" width="70" height="40" rx="8" class="box"/><path d="M96 35 H166" class="ar acc" marker-end="url(#ah-acc)"/><rect x="170" y="15" width="106" height="40" rx="6" class="blk"/></svg>
+    <p>What it means, in one sentence.</p>
+  </div>
+</div>
+<div id="card" hidden></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  document.documentElement.classList.add('js');
+
+  const steps = $$('.step'), dots = $('.dots'), where = $('.where'), card = $('#card');
+  const wordlist = $('#wordlist'), list = $('.list', wordlist), nav = $('.nav');
+  const back = $('#back'), next = $('#next');
+  const lessons = steps.filter(s => !s.dataset.kind);
+  let cur = 0, reached = 0;
+
+  // the step that introduces each word
+  const termStep = {};
+  steps.forEach((s, i) => (s.dataset.terms || '').split(/\s+/).filter(Boolean).forEach(t => { termStep[t] = i; }));
+  const defs = {};
+  $$('#glossary .def').forEach(d => { defs[d.dataset.t] = d; });
+
+  steps.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.title = s.dataset.title;
+    b.addEventListener('click', () => go(i));
+    dots.append(b);
+  });
+  Object.keys(defs).forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 't chip'; b.dataset.t = t; b.textContent = t;
+    list.append(b);
+  });
+
+  const done = s => $$('.try', s).every(t => t.dataset.done);
+
+  function render() {
+    const s = steps[cur], kind = s.dataset.kind;
+    steps.forEach((x, i) => x.classList.toggle('on', i === cur));
+    $$('button', dots).forEach((b, i) => {
+      b.classList.toggle('cur', i === cur);
+      b.classList.toggle('done', i !== cur && !steps[i].dataset.kind && done(steps[i]));
+    });
+    where.textContent = kind === 'intro' ? '' : kind === 'check' ? 'Check' : 'Step ' + (lessons.indexOf(s) + 1) + ' of ' + lessons.length + ': ' + s.dataset.title;
+    back.disabled = cur === 0;
+    next.disabled = cur === steps.length - 1;
+    next.textContent = kind === 'intro' ? 'Start \u2192' : 'Next \u2192';
+    next.classList.toggle('primary', kind === 'intro' || done(s));
+    nav.classList.toggle('wide', kind === 'check');
+    nav.classList.toggle('start', kind === 'intro');
+    $$('.t', list).forEach(b => b.classList.toggle('later', termStep[b.dataset.t] > reached));
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+
+  function go(i) {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    reached = Math.max(reached, cur);
+    closeCard(); wordlist.hidden = true;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function answer(tryEl, opt) {
+    if (tryEl.dataset.done) return;
+    const step = tryEl.closest('.step');
+    const ok = opt === tryEl.dataset.answer;
+    tryEl.dataset.done = '1';
+    tryEl.classList.add(ok ? 'ok' : 'no');
+    const picks = $$('.try', step).length === 1 ? $$('.pic [data-opt]', step) : [];
+    [...$$('[data-opt]', tryEl), ...picks].forEach(o => {
+      if (o.dataset.opt === tryEl.dataset.answer) o.classList.add('right');
+      else if (o.dataset.opt === opt) o.classList.add('wrong');
+    });
+    $('.verdict', tryEl).textContent = ok ? 'Yes.' : 'Not quite.';
+    if (done(step)) step.classList.add($$('.try', step).length === 1 ? 'revealed' : 'alldone');
+    render();
+  }
+
+  function openTerm(btn) {
+    const t = btn.dataset.t, d = defs[t];
+    if (!d) return;
+    card.innerHTML = d.innerHTML;
+    const i = termStep[t], f = document.createElement('p');
+    f.className = 'from';
+    if (i === cur) f.textContent = 'New in this step.';
+    else f.innerHTML = (i > cur ? 'Comes in ' : 'From ') + '<button type="button" class="goto" data-go="' + i + '">step ' + (lessons.indexOf(steps[i]) + 1) + ': ' + steps[i].dataset.title + '</button>';
+    card.append(f);
+    card.hidden = false;
+    const r = btn.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    let left = Math.max(12, Math.min(r.left, innerWidth - w - 12));
+    let top = r.bottom + 8;
+    if (top + h > innerHeight - 8 && r.top - h - 8 > 0) top = r.top - h - 8;
+    card.style.left = left + scrollX + 'px';
+    card.style.top = top + scrollY + 'px';
+  }
+  function closeCard() { card.hidden = true; }
+
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) return go(+g.dataset.go);
+    const t = e.target.closest('[data-t]');
+    if (t && !t.closest('#glossary')) return openTerm(t);
+    if (e.target.closest('#wordsBtn')) { wordlist.hidden = !wordlist.hidden; closeCard(); return; }
+    if (!e.target.closest('#card')) closeCard();
+    if (!e.target.closest('#wordlist')) wordlist.hidden = true;
+    const o = e.target.closest('[data-opt]');
+    if (o) {
+      const step = o.closest('.step');
+      answer(o.closest('.try') || $('.try', step), o.dataset.opt);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeCard(); wordlist.hidden = true; }
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  back.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+
+  // #3 opens the third screen. #3:b answers its question with b. #3:b:heap also opens the word. #3::words opens the word list.
+  const [n, ans, term] = location.hash.slice(1).split(':');
+  cur = Math.max(0, Math.min(steps.length - 1, (parseInt(n, 10) || 1) - 1));
+  reached = cur;
+  render();
+  if (ans) ans.split(',').forEach((a, i) => { const t = $$('.try', steps[cur])[i]; if (t && a) answer(t, a); });
+  if (term === 'words') wordlist.hidden = false;
+  else if (term) { const b = $('.step.on [data-t="' + term + '"]'); if (b) openTerm(b); }
+})();
+</script>
+</body>
+</html>
