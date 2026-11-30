@@ -211,6 +211,29 @@
   details.more > summary:hover { color: var(--ink); }
   details.more[open] > summary { margin-bottom: 12px; }
 
+  /* .stepper: one example the reader steps through. Radio buttons and CSS, no script.
+     Two to four steps; each .state is the same picture in its next state. One per page. */
+  .stepper { margin-top: 12px; }
+  .stepper .tabs { display: flex; flex-wrap: wrap; gap: 8px; counter-reset: tab; }
+  .stepper .tabs label { cursor: pointer; counter-increment: tab; }
+  .stepper .tabs input { position: absolute; opacity: 0; pointer-events: none; }
+  .stepper .tabs span { display: inline-flex; align-items: center; gap: 9px; border: 1.5px solid #cbd5e1; border-radius: 22px; padding: 5px 16px 5px 6px; font-weight: 600; font-size: 15.5px; background: #fff; }
+  .stepper .tabs span::before { content: counter(tab); flex: none; width: 26px; height: 26px; border-radius: 50%; background: #e2e8f0; color: var(--ink); font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; }
+  .stepper .tabs label:hover span { border-color: var(--ink); }
+  .stepper .tabs input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .stepper .tabs input:checked + span::before { background: #fff; }
+  .stepper .tabs input:focus-visible + span { outline: 2px solid #2563eb; outline-offset: 2px; }
+  .stepper .state { display: none; }
+  .stepper .state > p { margin: 6px 0 0; }
+  .stepper:has(.tabs label:nth-child(1) input:checked) .state:nth-child(1),
+  .stepper:has(.tabs label:nth-child(2) input:checked) .state:nth-child(2),
+  .stepper:has(.tabs label:nth-child(3) input:checked) .state:nth-child(3),
+  .stepper:has(.tabs label:nth-child(4) input:checked) .state:nth-child(4),
+  .stepper.all .state { display: block; }
+  .stepper.all .state { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 8px; }
+  @supports not selector(:has(*)) { .stepper .state { display: block; } }
+  @media print { .stepper .state { display: block; } }
+
   /* .decide: one decision that is the reader's. The question, the options side by side, the one you recommend. */
   .decide { border: 2px solid var(--open-line); background: var(--open-bg); border-radius: 12px; padding: 16px 20px 18px; margin-top: 16px; }
   .decide .k { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--open); }
@@ -257,7 +280,7 @@
   <div class="gist">
     <div class="bad"><div class="k">Today</div><p>What happens, and to whom, with the one number that matters.</p></div>
     <div class="good"><div class="k">The change</div><p>What it does, in the reader's words.</p></div>
-    <div class="you"><div class="k">Your part</div><p>What is theirs, as a link: <a href="#your-part">two decisions</a>. Or "Nothing: it is merged."</p></div>
+    <div class="you"><div class="k">Your part</div><p>What is theirs, named and linked: <a href="#your-part">Decide whether X waits</a>, then merge. Or "Nothing: it is merged."</p></div>
   </div>
 
   <!-- .map: the stops of the page, in order. Three to five, a few words each. -->
@@ -265,6 +288,7 @@
     <a href="#today">Today</a>
     <a href="#why">Why it happens</a>
     <a href="#after">After the change</a>
+    <a href="#example">One example</a>
     <a href="#your-part">Your part</a>
   </nav>
   <div class="legend"><span class="lb">problem</span><span class="lg">changed by this</span><span class="lo">yours to do or decide</span><span class="la">* worked out, not observed</span></div>
@@ -470,9 +494,30 @@
   </details>
 </section>
 
-<!-- 4. Your part: what the reader decides and does, then what happens in order -->
+<!-- One example, step by step: only when the change is about a value that moves.
+     .stepper: one <label> per step, and one .state per step in the same order. Each .state is
+     the same picture in its next state, with only what this step changed in colour, and one
+     sentence under it. -->
+<section id="example">
+  <h2><span class="n good">4</span>What happens to the one example, as a whole sentence.</h2>
+  <p class="sub">The example and where it is from. Click the steps in order.</p>
+  <div class="stepper">
+    <div class="tabs">
+      <label><input type="radio" name="example" checked><span>What happens first</span></label>
+      <label><input type="radio" name="example"><span>What happens next</span></label>
+      <label><input type="radio" name="example"><span>What happens last</span></label>
+    </div>
+    <div class="states">
+      <div class="state"><!-- the picture in its first state --><p>One sentence: what this step did, and what it left alone.</p></div>
+      <div class="state"><!-- the same picture, the changed values in colour --><p>One sentence.</p></div>
+      <div class="state"><!-- the same picture again --><p>One sentence.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Your part: what the reader decides and does, then what happens in order -->
 <section id="your-part">
-  <h2><span class="n">4</span>What is yours: how many decisions, how many actions.</h2>
+  <h2><span class="n">5</span>What is yours: how many decisions, how many actions.</h2>
   <p class="sub">One line: what waits on them.</p>
 
   <!-- .decide: one per decision. The question, the options with what each gives and costs,
@@ -533,6 +578,10 @@
     </div>
   </div>
 
+  <details class="more">
+    <summary>How it was built and checked</summary>
+    <p>One or two lines: the commits, the tests, the reviews, and who reports each. The page is about the subject, not about the work.</p>
+  </details>
   <details class="more">
     <summary>Not in this change, and what was dropped (2)</summary>
     <div class="notin">
