@@ -16,13 +16,14 @@ The reader wants to understand a subject they do not know yet, and goes through 
 
 ## Plan it before drawing
 
-1. **One question.** The lesson answers one question the reader would ask, in their words: "What is garbage in a program's memory?" It is the title. Something that does not help answer it is not in the lesson.
+1. **One question.** The lesson answers one question the reader would ask, in their words: "What is garbage in a program's memory?" It is the title. Something that does not help answer it is not in the lesson. A lesson that compares two things still asks one question, and it may have two halves: "Go or Rust: who frees the memory, and what does it cost you?"
 2. **Four to seven steps, one idea each.** Write the ideas as sentences and put them in the order they depend on each other. A subject that needs more is several lessons: build the first, and say "Lesson 1 of 3" and what the next ones cover.
 3. **Start from the smallest part.** The first step shows the basic unit of the subject (a cell of memory, one row, one request). Each later step adds one thing to what the reader already has.
 4. **The parts get their names before they move.** A step that shows something happening uses only words from earlier steps. If a process needs three new words, the words come first, in their own steps.
-5. **Two new words per step at most.** A new word is clickable where it first appears and every time after. One name for each thing, the same one on every screen.
+5. **Two new words per step at most.** A new word is clickable in the heading of its step and in the sentences under a picture, once per sentence, in any form (free, frees, freed). In questions, options and feedback it is plain text. One name for each thing, the same one on every screen.
 6. **The real parts, drawn simply.** Draw the subject's own parts: cells, blocks, arrows, tables, boxes with real names. No characters and no metaphor world. A comparison breaks where the real thing differs, and the reader cannot tell where that is. Simplify the language, never the subject.
 7. **One example through the whole lesson.** The same few names and values in every step (`req`, `order 42`), in the same places. A picture that returns keeps its layout and adds to it, so the reader sees what is new without searching.
+8. **A comparison shows both sides in the same picture.** First the problem both sides solve, then each side on the lesson's one picture with the same example, so only the difference changes. The costs come after the mechanics, and the last step is a table with one row per thing compared: what is good in green, what it costs in orange, each claim with its source in small text. Its question is a concrete case to decide.
 
 ## A screen
 
@@ -48,7 +49,7 @@ Text that is all black gives the eye nowhere to land. Color carries meaning, eac
 | Green | right, still fine | `.c-good` | `.ok`, `text.g` |
 | Yellow marker | the one thing to remember | `mark` | not used |
 
-- **Kinds of names:** decide what the subject's two kinds are (variables and blocks, clients and servers, tables and rows) and give every name its kind's color everywhere. A subject with one kind uses one. Never a third.
+- **Kinds of names:** decide what the subject's two kinds are (variables and blocks, clients and servers, tables and rows) and give every name its kind's color everywhere. A subject with one kind uses one. Never a third. The things a lesson compares (Go, Rust) are not names: they stay black and head their pictures ("In Go", "In Rust").
 - **One marker per screen.** It goes on the few words the reader should still have tomorrow. Two markers on a screen mean neither is the one thing.
 - **Headings** carry one or two colored words, in the color that word has in the lesson.
 - **Feedback** can color the part that surprises: orange for the catch, green for what is fine.
@@ -56,9 +57,11 @@ Text that is all black gives the eye nowhere to land. Color carries meaning, eac
 
 ## The first and the last screen
 
-**First:** the question as the title, with a line saying how many steps and how long. Then how a screen works, as three small drawings (they come with the template), and the steps as a grid of thumbnails. Each thumbnail is a small drawing of that step's own shapes in its own colors, and clicking it opens the step. Then the color key. Small drawings only: each one shows a real thing from the lesson, none is decoration.
+**First:** the question as the title, with a line saying how many steps and how long, at about a minute a step. Then how a screen works, as three small drawings (they come with the template), and the steps as a grid of thumbnails. Each thumbnail is a small drawing of that step's own shapes in its own colors, and clicking it opens the step. Then the color key. Small drawings only: each one shows a real thing from the lesson, none is decoration.
 
-**Last:** three questions answered from memory, with no picture. The third asks the lesson's own question back. When all three are answered the page shows "You can now say it": the answer in two or three sentences the reader could repeat to someone. Then what comes next, and "What this lesson simplifies", folded.
+**Last:** three questions answered from memory, with no picture. The third asks the lesson's own question back. When all three are answered the page shows "You can now say it": the answer in two or three sentences the reader could repeat to someone. Then what comes next, and "What this lesson simplifies", folded. A lesson that states facts from outside (documentation, a survey, a run) names them in a second fold, "Sources"; a number or a quote also names its source where it stands.
+
+**A series:** the next lesson is a link once it is built, and "not built yet" until then. When you build a lesson, update the "Next" line of the one before it.
 
 **Words:** every new word has an entry with a small picture and one sentence that uses only words the reader already has at that point.
 
@@ -67,11 +70,11 @@ Text that is all black gives the eye nowhere to land. Color carries meaning, eac
 1. **Start from the template.** Copy `template.html` from this skill's directory. Keep its style block, the arrowheads at the top of the body and the script at the end, and replace what is between: the filler says what goes in each place. The comment at the top lists the attributes the script reads. `example.html` is a finished lesson (six steps on memory and garbage): read the parts you need to see how a picture grows from step to step. The page is one file with no web fonts and no external scripts, images or stylesheets, so it opens from disk. Write it in the language the user writes to you in.
 2. **Draw.** Pictures are inline SVG on a 1140-wide viewBox. SVG text does not wrap: break lines yourself, using the widths per character noted in the template. A drawing that repeats across steps goes in the hidden `<defs>` once and is placed with `<use>`. Inside such a drawing a CSS rule reaches text only through a single class (`text.h`), never through a parent.
 3. **Save it** where the user says; otherwise as `.claude/explainers/lesson-<n>-<subject>.html` under the repository root, or under `~/.claude/explainers/` outside a repository. It is not part of any change: never stage or commit it.
-4. **Look at every screen.** A screen you have not seen is not finished. The page opens a given state from its address: `#3` is the third screen, `#3:b` answers its question with option `b`, `#3:b:heap` also opens the word `heap`, `#3::words` opens the word list, and the last screen takes one answer per question (`#8:b,c,c`).
+4. **Look at every screen.** A screen you have not seen is not finished. The page opens a given state from its address: `#3` is the third screen, `#3:b` answers its question with option `b`, `#3:b:heap` also opens the word `heap`, `#3::words` opens the word list, and the last screen takes one answer per question (`#8:b,c,c`). The first screen is `#1`, so step 3 is `#4`.
 
    ```bash
    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
-     --window-size=1280,900 --screenshot=/tmp/lesson-3.png "file://$PWD/.claude/explainers/<file>.html#3:b"
+     --window-size=1280,1400 --screenshot=/tmp/lesson-3.png "file://$PWD/.claude/explainers/<file>.html#3:b"
    ```
 
    For each step render it unanswered and with the right answer, and check that the right answer shows "Yes." and the picture changes. Open one word per step. Fix text that leaves its box or sits on other text, arrows that miss their box, and anything on a screen that is louder than the question card.

@@ -130,6 +130,7 @@
   details { margin-top: 14px; font-size: 15px; color: #475569; }
   details summary { cursor: pointer; font-weight: 600; }
   details li { margin: 4px 0; }
+  .note a, .lead a { color: var(--acc); font-weight: 600; text-underline-offset: 3px; }
 
   /* back and next */
   .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; max-width: 780px; }
@@ -673,7 +674,7 @@
   <div class="sayit">
     <h3>You can now say it</h3>
     <p><mark>Garbage is a block on the heap that the program can no longer reach</mark> from any of its variables. It appears when the last pointer to it goes away, for example when a function returns and its frame is removed. It keeps its cells until something frees them.</p>
-    <p class="note">Next, not built yet: lesson 2, how a garbage collector finds and frees garbage. Lesson 3, how Rust does without a collector.</p>
+    <p class="note">Next: lesson 2, Go or Rust: who frees the memory, and what does it cost you?</p>
     <details>
       <summary>What this lesson simplifies</summary>
       <ul>
@@ -783,7 +784,7 @@
   });
   Object.keys(defs).forEach(t => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 't chip'; b.dataset.t = t; b.textContent = t;
+    b.type = 'button'; b.className = 't chip'; b.dataset.t = t; b.textContent = t.replace(/-/g, ' ');
     list.append(b);
   });
 

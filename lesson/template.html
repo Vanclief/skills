@@ -15,6 +15,7 @@
     .step                    one screen. data-title is its short name.
     .step[data-kind=intro]   the first screen.   .step[data-kind=check]   the last one.
     data-terms="a b"         the words this step introduces. Each needs a .def in #glossary.
+                             A term of two words is written with a hyphen (dangling-pointer); the word list shows a space.
     .t[data-t="a"]           a word in the text that opens its .def.
     .try[data-answer="b"]    the question. Options are [data-opt] inside it,
                              or shapes with [data-opt] in the picture of the same step.
@@ -150,6 +151,7 @@
   details { margin-top: 14px; font-size: 15px; color: #475569; }
   details summary { cursor: pointer; font-weight: 600; }
   details li { margin: 4px 0; }
+  .note a, .lead a { color: var(--acc); font-weight: 600; text-underline-offset: 3px; }
 
   /* back and next */
   .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; max-width: 780px; }
@@ -223,6 +225,7 @@
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
     <marker id="ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4338ca"/></marker>
     <marker id="ah-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+    <marker id="ah-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
 
     <!-- A drawing that repeats across screens goes here as a <g id="..."> and is placed with <use href="#...">.
          Inside it, give shapes their own fill and stroke, and give text one class per rule (text.h, text.m ...). -->
@@ -292,6 +295,8 @@
     <span><button class="t" data-t="word-one" style="color:var(--acc)">word</button> a new word, click it</span>
     <span><code class="k1">name</code> the first kind of named thing</span>
     <span><code class="k2">name</code> the second kind</span>
+    <span><span class="c-bad">orange</span> the problem</span>
+    <span><span class="c-good">green</span> right, still fine</span>
     <span><mark>the thing to remember</mark></span>
   </p>
   <p class="note">You move with the buttons or the arrow keys.</p>
@@ -400,12 +405,20 @@
   <div class="sayit">
     <h3>You can now say it</h3>
     <p><mark>The answer to the lesson's question</mark>, in two or three sentences the reader could repeat to someone else.</p>
-    <p class="note">Next: the lesson that follows, and whether it is built yet.</p>
+    <p class="note">Next: the lesson that follows. Built: <a href="lesson-2-subject.html">its question, as a link</a>. Not built: say "not built yet".</p>
     <details>
       <summary>What this lesson simplifies</summary>
       <ul>
         <li>Each thing the lesson left out or made smaller than it is, and what is true instead.</li>
         <li>That the example is made up, if it is.</li>
+      </ul>
+    </details>
+    <!-- Only when the lesson states facts taken from outside (documentation, a survey, a run). Otherwise delete it. -->
+    <details>
+      <summary>Sources</summary>
+      <ul>
+        <li>The document, its section, and its address.</li>
+        <li>What came from a run: the tool and its version.</li>
       </ul>
     </details>
   </div>
@@ -462,7 +475,7 @@
   });
   Object.keys(defs).forEach(t => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 't chip'; b.dataset.t = t; b.textContent = t;
+    b.type = 'button'; b.className = 't chip'; b.dataset.t = t; b.textContent = t.replace(/-/g, ' ');
     list.append(b);
   });
 
