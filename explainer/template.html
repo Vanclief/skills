@@ -190,6 +190,11 @@
   .notin li b { font-weight: 600; }
 
   /* .term: a word the reader may not use themselves. A click opens .def, one sentence. No script. */
+  /* the picture's colors in the words: a few words in a heading or a sentence, never a whole paragraph */
+  .c-bad { color: var(--bad); }
+  .c-good { color: var(--good); }
+  .c-open { color: var(--open); }
+  mark { background: linear-gradient(transparent 58%, #fde68a 58%); color: inherit; padding: 0 1px; }
   .term { font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px dotted #64748b; padding: 0; cursor: pointer; }
   .term:hover { border-bottom-color: var(--ink); }
   .def { border: 1.5px solid var(--ink); border-radius: 12px; padding: 12px 16px 14px; max-width: 360px; font-size: 16px; line-height: 1.45; color: var(--ink); background: #fff; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); }
@@ -271,7 +276,7 @@
 <!-- 1. Today: the symptom as the reader meets it in the product.
      table.row for a record, svg.dia for a screen or a flow, .figs when the symptom is a count. -->
 <section id="today">
-  <h2><span class="n bad">1</span>What the reader sees today, as a whole sentence.</h2>
+  <h2><span class="n bad">1</span><span>What the reader sees today, with <span class="c-bad">the wrong part</span> in the problem color.</span></h2>
   <p class="sub">The one example the page follows: <span class="code">its-real-id</span>, and where it is from. When its id is personal, name it by its role.</p>
   <table class="row">
     <thead><tr><th>field</th><th>field</th><th>field</th><th>field_at_fault</th></tr></thead>
@@ -415,7 +420,7 @@
         <text x="1030" y="25" class="c w bold" style="font-size:12.5px">Part 1</text>),
      then one .part per part: three parts at most, one sentence each -->
 <section id="after">
-  <h2><span class="n good">3</span>What the change does to the same example, as a whole sentence.</h2>
+  <h2><span class="n good">3</span><span>What the change does to the same example, with <span class="c-good">what it fixes</span> in green.</span></h2>
   <p class="sub">How many parts, and where each one acts.</p>
 
   <!-- the svg from section 2, repeated with the same positions -->
