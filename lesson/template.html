@@ -69,7 +69,7 @@
   .bar { display: flex; align-items: center; gap: 18px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 26px; font-size: 14.5px; color: var(--muted); }
   .bar .title { flex: 1; font-weight: 600; color: #475569; }
   .bar .where { font-weight: 600; color: var(--ink); }
-  .dots { display: flex; gap: 6px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; }
   .dots button { width: 22px; height: 8px; border-radius: 4px; border: 0; padding: 0; background: #e2e8f0; cursor: pointer; }
   .dots button.done { background: var(--good-line); }
   .dots button.cur { background: var(--ink); }
@@ -90,7 +90,7 @@
   .say p { margin: 0 0 8px; font-size: 19px; }
   .say p.note, .sayit p.note { font-size: 14.5px; color: var(--muted); }
 
-  /* the first screen: the question, how a screen works, and the six steps as small pictures */
+  /* the first screen: the question, how a screen works, and the steps as small pictures */
   .intro { padding-top: 30px; }
   .intro .over { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
   .intro h1 { font-size: 40px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
@@ -249,7 +249,7 @@
 
 <!-- The first screen: the question, how a screen works, the steps as small pictures, the colours. -->
 <section class="step intro" data-kind="intro" data-title="Start">
-  <p class="over">Lesson 1 of 3 &middot; The subject</p>
+  <p class="over">The subject</p>
   <h1>The question, with its <span class="c-bad">key word</span> in the colour it has in the lesson?</h1>
   <p class="lead">How many steps, one screen at a time, at your own speed. About how many minutes.</p>
 
@@ -405,7 +405,6 @@
   <div class="sayit">
     <h3>You can now say it</h3>
     <p><mark>The answer to the lesson's question</mark>, in two or three sentences the reader could repeat to someone else.</p>
-    <p class="note">Next: the lesson that follows. Built: <a href="lesson-2-subject.html">its question, as a link</a>. Not built: say "not built yet".</p>
     <details>
       <summary>What this lesson simplifies</summary>
       <ul>

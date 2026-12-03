@@ -17,7 +17,7 @@ The reader wants to understand a subject they do not know yet, and goes through 
 ## Plan it before drawing
 
 1. **One question.** The lesson answers one question the reader would ask, in their words: "What is garbage in a program's memory?" It is the title. Something that does not help answer it is not in the lesson. A lesson that compares two things still asks one question, and it may have two halves: "Go or Rust: who frees the memory, and what does it cost you?"
-2. **Four to seven steps, one idea each.** Write the ideas as sentences and put them in the order they depend on each other. A subject that needs more is several lessons: build the first, and say "Lesson 1 of 3" and what the next ones cover.
+2. **One idea per step, as many steps as the question needs.** Write the ideas as sentences and put them in the order they depend on each other. The whole answer is one lesson: never split it into several to keep each one short.
 3. **Start from the smallest part.** The first step shows the basic unit of the subject (a cell of memory, one row, one request). Each later step adds one thing to what the reader already has.
 4. **The parts get their names before they move.** A step that shows something happening uses only words from earlier steps. If a process needs three new words, the words come first, in their own steps.
 5. **Two new words per step at most.** A new word is clickable in the heading of its step and in the sentences under a picture, once per sentence, in any form (free, frees, freed). In questions, options and feedback it is plain text. One name for each thing, the same one on every screen.
@@ -59,9 +59,7 @@ Text that is all black gives the eye nowhere to land. Color carries meaning, eac
 
 **First:** the question as the title, with a line saying how many steps and how long, at about a minute a step. Then how a screen works, as three small drawings (they come with the template), and the steps as a grid of thumbnails. Each thumbnail is a small drawing of that step's own shapes in its own colors, and clicking it opens the step. Then the color key. Small drawings only: each one shows a real thing from the lesson, none is decoration.
 
-**Last:** three questions answered from memory, with no picture. The third asks the lesson's own question back. When all three are answered the page shows "You can now say it": the answer in two or three sentences the reader could repeat to someone. Then what comes next, and "What this lesson simplifies", folded. A lesson that states facts from outside (documentation, a survey, a run) names them in a second fold, "Sources"; a number or a quote also names its source where it stands.
-
-**A series:** the next lesson is a link once it is built, and "not built yet" until then. When you build a lesson, update the "Next" line of the one before it.
+**Last:** three questions answered from memory, with no picture. The third asks the lesson's own question back. When all three are answered the page shows "You can now say it": the answer in two or three sentences the reader could repeat to someone. Then "What this lesson simplifies", folded. A lesson that states facts from outside (documentation, a survey, a run) names them in a second fold, "Sources"; a number or a quote also names its source where it stands.
 
 **Words:** every new word has an entry with a small picture and one sentence that uses only words the reader already has at that point.
 
@@ -79,4 +77,4 @@ Text that is all black gives the eye nowhere to land. Color carries meaning, eac
 
    For each step render it unanswered and with the right answer, and check that the right answer shows "Yes." and the picture changes. Open one word per step. Fix text that leaves its box or sits on other text, arrows that miss their box, and anything on a screen that is louder than the question card.
 5. **Read it as the reader.** Go through the screens in order and count: more than two new words on a step, more than three sentences, a word used before its step, a second marker, a name in black, a heading that answers the question. Each one is fixed before you hand over.
-6. **Hand it over.** Reply with the `file://` link first, then in a few lines what the lesson covers and what the next lesson would be. Do not retell the lesson in chat.
+6. **Hand it over.** Reply with the `file://` link first, then in a few lines what the lesson covers. Do not retell the lesson in chat.

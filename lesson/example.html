@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 1: What is garbage in a program's memory?</title>
+<title>What is garbage in a program's memory?</title>
 <style>
   :root {
     --ink: #1f2937;
@@ -48,7 +48,7 @@
   .bar { display: flex; align-items: center; gap: 18px; padding: 14px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 26px; font-size: 14.5px; color: var(--muted); }
   .bar .title { flex: 1; font-weight: 600; color: #475569; }
   .bar .where { font-weight: 600; color: var(--ink); }
-  .dots { display: flex; gap: 6px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; }
   .dots button { width: 22px; height: 8px; border-radius: 4px; border: 0; padding: 0; background: #e2e8f0; cursor: pointer; }
   .dots button.done { background: var(--good-line); }
   .dots button.cur { background: var(--ink); }
@@ -69,7 +69,7 @@
   .say p { margin: 0 0 8px; font-size: 19px; }
   .say p.note, .sayit p.note { font-size: 14.5px; color: var(--muted); }
 
-  /* the first screen: the question, how a screen works, and the six steps as small pictures */
+  /* the first screen: the question, how a screen works, and the steps as small pictures */
   .intro { padding-top: 30px; }
   .intro .over { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
   .intro h1 { font-size: 40px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
@@ -292,7 +292,7 @@
 
 <!-- start -->
 <section class="step intro" data-kind="intro" data-title="Start">
-  <p class="over">Lesson 1 of 3 &middot; Garbage collection</p>
+  <p class="over">Garbage collection</p>
   <h1>What is <span class="c-bad">garbage</span> in a program's memory?</h1>
   <p class="lead">6 steps, one screen at a time, at your own speed. About 5 minutes.</p>
 
@@ -674,7 +674,6 @@
   <div class="sayit">
     <h3>You can now say it</h3>
     <p><mark>Garbage is a block on the heap that the program can no longer reach</mark> from any of its variables. It appears when the last pointer to it goes away, for example when a function returns and its frame is removed. It keeps its cells until something frees them.</p>
-    <p class="note">Next: lesson 2, Go or Rust: who frees the memory, and what does it cost you?</p>
     <details>
       <summary>What this lesson simplifies</summary>
       <ul>
