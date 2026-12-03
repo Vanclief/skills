@@ -57,7 +57,7 @@ Text that is all black gives the eye nowhere to land. Color carries meaning, eac
 
 ## The first and the last screen
 
-**First:** the question as the title, with a line saying how many steps and how long, at about a minute a step. Then how a screen works, as three small drawings (they come with the template), and the steps as a grid of thumbnails. Each thumbnail is a small drawing of that step's own shapes in its own colors, and clicking it opens the step. Then the color key. Small drawings only: each one shows a real thing from the lesson, none is decoration.
+**First:** the question as the title, with a line saying how many steps and how long, at about a minute a step. Then the steps as a grid of thumbnails across the page. Each thumbnail is a small drawing of that step's own shapes in its own colors, and clicking it opens the step. Then the color key. Small drawings only: each one shows a real thing from the lesson, none is decoration.
 
 **Last:** three questions answered from memory, with no picture. The third asks the lesson's own question back. When all three are answered the page shows "You can now say it": the answer in two or three sentences the reader could repeat to someone. Then "What this lesson simplifies", folded. A lesson that states facts from outside (documentation, a survey, a run) names them in a second fold, "Sources"; a number or a quote also names its source where it stands.
 

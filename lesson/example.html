@@ -69,17 +69,13 @@
   .say p { margin: 0 0 8px; font-size: 19px; }
   .say p.note, .sayit p.note { font-size: 14.5px; color: var(--muted); }
 
-  /* the first screen: the question, how a screen works, and the steps as small pictures */
+  /* the first screen: the question and the steps as small pictures */
   .intro { padding-top: 30px; }
   .intro .over { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
   .intro h1 { font-size: 40px; line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.02em; }
   .intro .lead { font-size: 19px; margin: 0; color: #475569; }
-  .intro .cols { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; margin-top: 34px; align-items: start; }
-  .intro h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 12px; }
-  .how { list-style: none; margin: 0; padding: 0; }
-  .how li { display: flex; gap: 18px; align-items: center; font-size: 19px; line-height: 1.35; margin: 0 0 14px; }
-  .how svg { flex: none; width: 96px; height: 66px; background: #f6f7f9; border-radius: 12px; }
-  .tour { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .intro h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 34px 0 12px; }
+  .tour { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
   .tour button { background: #f6f7f9; border: 1.5px solid transparent; border-radius: 12px; padding: 8px 12px 10px; cursor: pointer; text-align: left; font-size: 15px; font-weight: 600; color: #334155; }
   .tour button:hover { border-color: var(--acc-line); }
   .tour svg { width: 100%; height: auto; display: block; margin-bottom: 2px; font-family: var(--sans); }
@@ -191,7 +187,7 @@
   .pill { fill: var(--acc); }
 
   @media (max-width: 900px) {
-    .check, .intro .cols { grid-template-columns: 1fr; }
+    .check { grid-template-columns: 1fr; }
     .bar .title { display: none; }
   }
 </style>
@@ -296,54 +292,32 @@
   <h1>What is <span class="c-bad">garbage</span> in a program's memory?</h1>
   <p class="lead">6 steps, one screen at a time, at your own speed. About 5 minutes.</p>
 
-  <div class="cols">
-    <div>
-      <h3>On every screen</h3>
-      <ol class="how">
-        <li>
-          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="12" y="11" width="72" height="44" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="20" y="26" width="13" height="13" rx="2.5" class="mc"/><rect x="35" y="26" width="28" height="13" rx="2.5" class="blk new"/><rect x="65" y="26" width="13" height="13" rx="2.5" class="mc"/></svg>
-          <span>Look at the picture.</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="14" y="20" width="68" height="6" rx="3" fill="#cbd5e1"/><rect x="14" y="34" width="24" height="6" rx="3" fill="#cbd5e1"/><rect x="43" y="34" width="24" height="6" rx="3" fill="#4338ca"/><path d="M43 45 H67" stroke="#4338ca" stroke-width="2" stroke-dasharray="2 3"/></svg>
-          <span>Read the two sentences under it.</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 96 66" aria-hidden="true"><rect x="14" y="13" width="68" height="17" rx="8.5" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="26" y="19" width="30" height="5" rx="2.5" fill="#cbd5e1"/><rect x="14" y="36" width="68" height="17" rx="8.5" fill="#e9f7ee" stroke="#15803d" stroke-width="1.5"/><path d="M22 44.5 l3.5 3.5 l6 -7" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="42" width="34" height="5" rx="2.5" fill="#86d19e"/></svg>
-          <span>Answer the question. The picture then shows what happens.</span>
-        </li>
-      </ol>
-    </div>
-
-    <div>
-      <h3>The 6 steps</h3>
-      <div class="tour">
-        <button type="button" data-go="1">
-          <svg viewBox="0 0 150 64" aria-hidden="true"><text x="26" y="20" class="a" font-size="10">0</text><text x="50" y="20" class="a" font-size="10">1</text><text x="74" y="20" class="a" font-size="10">2</text><text x="98" y="20" class="a" font-size="10">3</text><text x="122" y="20" class="a" font-size="10">4</text><rect x="15" y="27" width="22" height="22" rx="4" class="mc"/><rect x="39" y="27" width="22" height="22" rx="4" class="mc"/><rect x="63" y="27" width="22" height="22" rx="4" class="mc"/><rect x="87" y="27" width="22" height="22" rx="4" class="mc"/><rect x="111" y="27" width="22" height="22" rx="4" class="mc"/></svg>
-          <span class="n">1</span>Cells
-        </button>
-        <button type="button" data-go="2">
-          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="15" y="21" width="22" height="22" rx="4" class="mc"/><rect x="39" y="21" width="70" height="22" rx="4" class="blk new"/><rect x="111" y="21" width="22" height="22" rx="4" class="mc"/></svg>
-          <span class="n">2</span>Blocks
-        </button>
-        <button type="button" data-go="3">
-          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="50" y="8" width="70" height="20" rx="4" class="blk"/><rect x="26" y="40" width="34" height="18" rx="4" class="box"/><path d="M43 39 C 43 30, 62 38, 62 31" class="ar acc" style="stroke-width:1.4" marker-end="url(#ah-acc)"/></svg>
-          <span class="n">3</span>Pointers
-        </button>
-        <button type="button" data-go="4">
-          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="38" y="4" width="74" height="56" rx="7" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="45" y="10" width="60" height="20" rx="4" class="frame-new"/><rect x="45" y="34" width="60" height="20" rx="4" class="box"/></svg>
-          <span class="n">4</span>Stack
-        </button>
-        <button type="button" data-go="5">
-          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="12" y="4" width="126" height="56" rx="7" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="20" y="10" width="14" height="13" rx="3" class="mc"/><rect x="37" y="10" width="48" height="13" rx="3" class="blk new"/><rect x="88" y="10" width="14" height="13" rx="3" class="mc"/><rect x="105" y="10" width="14" height="13" rx="3" class="mc"/><rect x="20" y="26" width="14" height="13" rx="3" class="mc"/><rect x="37" y="26" width="14" height="13" rx="3" class="mc"/><rect x="54" y="26" width="65" height="13" rx="3" class="blk"/><rect x="20" y="42" width="31" height="13" rx="3" class="blk"/><rect x="54" y="42" width="14" height="13" rx="3" class="mc"/><rect x="71" y="42" width="14" height="13" rx="3" class="mc"/><rect x="88" y="42" width="14" height="13" rx="3" class="mc"/><rect x="105" y="42" width="14" height="13" rx="3" class="mc"/></svg>
-          <span class="n">5</span>Heap
-        </button>
-        <button type="button" data-go="6">
-          <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="12" y="21" width="34" height="22" rx="4" class="ghost"/><path d="M50 32 H84" class="ar lost"/><path d="M62 26 l10 12 M72 26 l-10 12" class="x"/><rect x="88" y="21" width="50" height="22" rx="4" class="blk gar"/></svg>
-          <span class="n">6</span>Garbage
-        </button>
-      </div>
-    </div>
+  <h3>The 6 steps</h3>
+  <div class="tour">
+    <button type="button" data-go="1">
+      <svg viewBox="0 0 150 64" aria-hidden="true"><text x="26" y="20" class="a" font-size="10">0</text><text x="50" y="20" class="a" font-size="10">1</text><text x="74" y="20" class="a" font-size="10">2</text><text x="98" y="20" class="a" font-size="10">3</text><text x="122" y="20" class="a" font-size="10">4</text><rect x="15" y="27" width="22" height="22" rx="4" class="mc"/><rect x="39" y="27" width="22" height="22" rx="4" class="mc"/><rect x="63" y="27" width="22" height="22" rx="4" class="mc"/><rect x="87" y="27" width="22" height="22" rx="4" class="mc"/><rect x="111" y="27" width="22" height="22" rx="4" class="mc"/></svg>
+      <span class="n">1</span>Cells
+    </button>
+    <button type="button" data-go="2">
+      <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="15" y="21" width="22" height="22" rx="4" class="mc"/><rect x="39" y="21" width="70" height="22" rx="4" class="blk new"/><rect x="111" y="21" width="22" height="22" rx="4" class="mc"/></svg>
+      <span class="n">2</span>Blocks
+    </button>
+    <button type="button" data-go="3">
+      <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="50" y="8" width="70" height="20" rx="4" class="blk"/><rect x="26" y="40" width="34" height="18" rx="4" class="box"/><path d="M43 39 C 43 30, 62 38, 62 31" class="ar acc" style="stroke-width:1.4" marker-end="url(#ah-acc)"/></svg>
+      <span class="n">3</span>Pointers
+    </button>
+    <button type="button" data-go="4">
+      <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="38" y="4" width="74" height="56" rx="7" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="45" y="10" width="60" height="20" rx="4" class="frame-new"/><rect x="45" y="34" width="60" height="20" rx="4" class="box"/></svg>
+      <span class="n">4</span>Stack
+    </button>
+    <button type="button" data-go="5">
+      <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="12" y="4" width="126" height="56" rx="7" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><rect x="20" y="10" width="14" height="13" rx="3" class="mc"/><rect x="37" y="10" width="48" height="13" rx="3" class="blk new"/><rect x="88" y="10" width="14" height="13" rx="3" class="mc"/><rect x="105" y="10" width="14" height="13" rx="3" class="mc"/><rect x="20" y="26" width="14" height="13" rx="3" class="mc"/><rect x="37" y="26" width="14" height="13" rx="3" class="mc"/><rect x="54" y="26" width="65" height="13" rx="3" class="blk"/><rect x="20" y="42" width="31" height="13" rx="3" class="blk"/><rect x="54" y="42" width="14" height="13" rx="3" class="mc"/><rect x="71" y="42" width="14" height="13" rx="3" class="mc"/><rect x="88" y="42" width="14" height="13" rx="3" class="mc"/><rect x="105" y="42" width="14" height="13" rx="3" class="mc"/></svg>
+      <span class="n">5</span>Heap
+    </button>
+    <button type="button" data-go="6">
+      <svg viewBox="0 0 150 64" aria-hidden="true"><rect x="12" y="21" width="34" height="22" rx="4" class="ghost"/><path d="M50 32 H84" class="ar lost"/><path d="M62 26 l10 12 M72 26 l-10 12" class="x"/><rect x="88" y="21" width="50" height="22" rx="4" class="blk gar"/></svg>
+      <span class="n">6</span>Garbage
+    </button>
   </div>
 
   <p class="key">
