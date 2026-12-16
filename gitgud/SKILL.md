@@ -45,7 +45,7 @@ A branch is shared when there is evidence that others use or depend on its histo
 
 ## PR workflow exceptions
 
-When explicitly running pr-fix or pr-ready, follow that skill's narrower rules for sync and publication. Ordinary pr-fix pushes new commits only, even when behind or conflicting. The isolated pr-ready candidate, including any local pr-fix repairs, never syncs or pushes during preparation. Only pr-ready may publish the verified rewrite, once with the original explicit lease. A moved head or rejected lease stops this workflow without a cherry-pick or retry. Keep all protected and shared branch safeguards.
+When explicitly running pr-fix or pr-preship, follow that skill's narrower rules for sync and publication. Ordinary pr-fix pushes new commits only, even when behind or conflicting. The isolated pr-preship candidate, including any local pr-fix repairs, never syncs or pushes during preparation. Only pr-preship may publish the verified rewrite, once with the original explicit lease. A moved head or rejected lease stops this workflow without a cherry-pick or retry. Keep all protected and shared branch safeguards.
 
 ## Sync
 

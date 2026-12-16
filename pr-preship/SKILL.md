@@ -1,7 +1,7 @@
 ---
-name: pr-ready
+name: pr-preship
 description: >-
-  On an explicit pr-ready or history preparation request for an existing
+  On an explicit pr-preship or history preparation request for an existing
   open GitHub PR reviewed by pr-fix, curate commits, rebase on its actual
   target, publish with an explicit lease and verify merge readiness.
   A status question alone never authorizes rewriting. Never merge or deploy.
@@ -37,7 +37,7 @@ Run the helper **before** pushing, from the candidate worktree. Supply evidence 
 python3 "$H" prepare "$URL" "$BASE" "$HEAD_OLD" "$FOLDED" "$CANDIDATE" --notes "$EVIDENCE"
 ```
 
-Stop on any error. For `published`, skip the push. For `prepared`, verify the printed candidate, target, head repository, full destination ref and original SHA against the pins and `git ls-remote`. Confirm the push remote has a single matching push URL. An explicit request to run pr-ready covers this scoped rewrite where permitted. With only a status request or unclear authority, report without publishing.
+Stop on any error. For `published`, skip the push. For `prepared`, verify the printed candidate, target, head repository, full destination ref and original SHA against the pins and `git ls-remote`. Confirm the push remote has a single matching push URL. An explicit request to run pr-preship covers this scoped rewrite where permitted. With only a status request or unclear authority, report without publishing.
 
 ```sh
 git push --force-with-lease="$REF:$HEAD_OLD" "$HEAD_REMOTE" "$CANDIDATE:$REF"

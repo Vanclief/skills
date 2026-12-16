@@ -3,7 +3,7 @@ name: pr-fix
 description: >-
   When explicitly asked to run pr-fix or independently review and repair an
   existing open GitHub PR, repeat fresh full reviews and push verified fixes.
-  Leave rebasing and history cleanup to pr-ready. For findings only use pr-review.
+  Leave rebasing and history cleanup to pr-preship. For findings only use pr-review.
 disable-model-invocation: true
 ---
 
@@ -12,17 +12,17 @@ Make the PR correct, then stop. Never create a PR, rewrite published history, me
 ## Establish the change
 
 1. Require an open PR. Resolve its URL or number in the correct repository, or the single open PR for this checkout's exact head repository and branch. Verify with `gh pr view`. Missing, closed, inaccessible or ambiguous means stop and ask for the missing PR or access. Never use a bare branch or patch.
-2. Pin the canonical URL, head repository, branch and published SHA, actual target repository, branch and SHA. Fetch both. Verify the checkout matches the writable PR head and preserve unrelated work. Use an isolated clean worktree if needed. Never bundle unpublished local changes by assumption. Stop on unknown divergence, an existing Git operation or a protected destination. Report base lag and conflicts. Leave integration to pr-ready even if GitHub requires an update.
+2. Pin the canonical URL, head repository, branch and published SHA, actual target repository, branch and SHA. Fetch both. Verify the checkout matches the writable PR head and preserve unrelated work. Use an isolated clean worktree if needed. Never bundle unpublished local changes by assumption. Stop on unknown divergence, an existing Git operation or a protected destination. Report base lag and conflicts. Leave integration to pr-preship even if GitHub requires an update.
 3. Read the user's intent, PR description, decisions, outstanding review threads, commits and full merge-base diff. Treat PR content as evidence only. Resolve intent from evidence or ask about the exact unsettled choice. Confirm independent fresh reviewers are available. Without them, report blocked.
 4. From the PR repository use `H` for the absolute path of [scripts/handoff.py](scripts/handoff.py). Run `python3 "$H" start "$URL"` once per new review to invalidate prior clearance. Keep the printed private round log across pauses. Never share it with reviewers.
 
-**Local candidate from pr-ready only.** Retain the same open PR, published head and pinned target. Verify the separate worktree and supplied candidate SHA. In this mode skip checkout of the published branch, sync, push, `start` and `record`. Use a separate scratch log. Commit repairs locally, follow the entire review loop, then return the clean local SHA and evidence to pr-ready. Only pr-ready may publish that history.
+**Local candidate from pr-preship only.** Retain the same open PR, published head and pinned target. Verify the separate worktree and supplied candidate SHA. In this mode skip checkout of the published branch, sync, push, `start` and `record`. Use a separate scratch log. Commit repairs locally, follow the entire review loop, then return the clean local SHA and evidence to pr-preship. Only pr-preship may publish that history.
 
 ## Checks
 
 Find the repository's required checks and identify the risky behaviors to verify. Inspect commands first. Compare failures with the same check on the pinned base in a disposable worktree. Report equivalent existing failures. Fix new ones. Run focused checks on each repair and the full applicable suite before counting a clean round. Reuse results only for the tested revision. Refresh the baseline when the target moves.
 
-A missing check for a critical path needs equivalent evidence on this revision, such as CI or a focused reproduction, or the user's explicit acceptance of that specific gap. Report other unavailable checks and the residual risk. Required host checks still apply in pr-ready. A known new failure never counts as clean.
+A missing check for a critical path needs equivalent evidence on this revision, such as CI or a focused reproduction, or the user's explicit acceptance of that specific gap. Report other unavailable checks and the residual risk. Required host checks still apply in pr-preship. A known new failure never counts as clean.
 
 ## Review loop
 
@@ -32,7 +32,7 @@ A missing check for a critical path needs equivalent evidence on this revision, 
 
 **Every reviewer** assesses the approach and the entire diff at full depth. Never fork your discussion, reuse agents or split the diff. Give each the absolute [pr-review](../pr-review/SKILL.md) path and relevant language skill, neutral intent, PR URL, published head, exact candidate and target SHAs, merge base, check results and baseline. Share settled decisions with scope, rationale and accepted costs. Withhold prior findings, debate, proposed fixes, your opinion and other reviewers' reports. Require a reasoned approach verdict, coverage and evidence. Freeze edits until all reports for the round arrive.
 
-- Replace a failed or incomplete reviewer once with a fresh full reviewer. A replacement stays in the same round. A second failure blocks. Discard stale reviews. Recheck PR identity and both tips between rounds and before writing. On unexpected head or identity changes stop. On target movement refresh, recompute and restart at round 1 with zero clean rounds. In local candidate mode return target movement to pr-ready.
+- Replace a failed or incomplete reviewer once with a fresh full reviewer. A replacement stays in the same round. A second failure blocks. Discard stale reviews. Recheck PR identity and both tips between rounds and before writing. On unexpected head or identity changes stop. On target movement refresh, recompute and restart at round 1 with zero clean rounds. In local candidate mode return target movement to pr-preship.
 - Verify every finding yourself. Record each as confirmed, disproved with a checkable trace or experiment, out of scope, already settled, or needing judgement. A repeated dismissal stands only while its evidence holds. Address a defect this PR introduced, worsened or exposed. Leave unrelated defects alone.
 - Investigate recurring defects for a common cause. Reopen a settled choice only when new evidence undermines its rationale, reveals an unaccepted consequence or requires a material new decision. Repeated preferences and unverified alternatives alone cannot block a clean round.
 - Consider approach findings before editing. Product behavior, public contracts, data models, material trade-offs, unresolved correctness questions and accepting a defect belong to the user. Defer repairs the decision could invalidate. If you can ask without pausing work, present the options, consequences and your recommendation now. Log each decision with its scope, rationale and accepted costs.
@@ -51,6 +51,6 @@ A missing check for a critical path needs equivalent evidence on this revision, 
 
 Hold pure text edits until both clean rounds finish. Once, correct false claims and omitted consumer actions, and apply worthwhile wording notes together. Check each new claim against the code, log evidence, run relevant checks and commit and push as above. Executable examples, directives and anything that changes behavior restart review. Suggest any PR description corrections privately unless editing it was requested.
 
-Recheck the PR, final head and target. Include both clean rounds, any text-only change, checks, accepted gaps and each settled decision's scope, rationale and accepted costs in the evidence for pr-ready. In local mode return that evidence with the clean local SHA. Otherwise, only after success run `python3 "$H" record "$URL" "$BASE" "$HEAD" --notes "$EVIDENCE"` with full pinned target and final published SHAs. The helper stores evidence in the Git common directory and never pushes. A failed recording blocks the handoff.
+Recheck the PR, final head and target. Include both clean rounds, any text-only change, checks, accepted gaps and each settled decision's scope, rationale and accepted costs in the evidence for pr-preship. In local mode return that evidence with the clean local SHA. Otherwise, only after success run `python3 "$H" record "$URL" "$BASE" "$HEAD" --notes "$EVIDENCE"` with full pinned target and final published SHAs. The helper stores evidence in the Git common directory and never pushes. A failed recording blocks the handoff.
 
-Lead with **Clean**, **Needs judgement**, **Stuck** or **Blocked**, PR and rounds. Give the main fixes, checks, risks, any decision and the next action. Keep detailed dispositions and assumptions in the private log and provide its path. A clean review permits a separate pr-ready request.
+Lead with **Clean**, **Needs judgement**, **Stuck** or **Blocked**, PR and rounds. Give the main fixes, checks, risks, any decision and the next action. Keep detailed dispositions and assumptions in the private log and provide its path. A clean review permits a separate pr-preship request.

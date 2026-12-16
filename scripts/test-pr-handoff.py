@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise pr-fix and pr-ready handoffs with real Git and an offline gh fixture."""
+"""Exercise pr-fix and pr-preship handoffs with real Git and an offline gh fixture."""
 
 import json
 import os
