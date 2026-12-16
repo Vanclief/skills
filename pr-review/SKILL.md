@@ -1,9 +1,10 @@
 ---
 name: pr-review
 description: >-
-  Review an existing GitHub pull request for actionable defects, missing
-  coverage and unnecessary complexity. Return prioritized findings read-only.
-  Use pr-tldr for an opinionated summary or pr-fix for requested repairs.
+  Challenge the design of an existing GitHub pull request and review the
+  implementation for defects, missing coverage and unnecessary complexity.
+  Give a read-only verdict with evidence. Use pr-tldr for a quick opinion
+  or pr-fix for requested repairs.
 ---
 
 ## Pin the comparison
@@ -16,10 +17,12 @@ When pr-fix or pr-ready supplies a pinned comparison, require the resolved open 
 
 ## Investigate and report
 
-Read and apply [the review criteria](references/criteria.md). Before reporting, recheck the PR head and target. Refresh a standalone review or identify stale results. A stale delegated review cannot count as clean.
+Read and apply [the review criteria](references/criteria.md). Assess the approach and complete the full defect review even if you recommend a different design. Before reporting, recheck the PR head and target. Refresh a standalone review or identify stale results. A stale delegated review cannot count as clean.
 
-Lead with the highest-impact finding, or say “No actionable findings in the reviewed scope.” For example:
+Open with one sentence on whether to keep the approach, change it or settle a specific trade-off, and why. If you lack decisive evidence, name the missing fact. Follow immediately with findings in impact order, or say “No actionable findings in the reviewed scope.” Keep the design verdict separate from correctness.
 
+> Keep the shared refund validator because both entry points use it.
+>
 > **Blocker** · `billing/refund.py:42` — A refund can exceed the charge. Both the API and CLI pass the requested amount unchanged. The new validator checks only that it's positive. Enforce the upper bound in the shared validator.
 
 Identify the PR, reviewed candidate and target SHAs, any differing published head, coverage, skipped paths, checks and results. Separate open questions from findings. Never claim merge safety. Return findings to the requester only.
