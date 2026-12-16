@@ -61,7 +61,7 @@ class Handoff(unittest.TestCase):
 
     def record(self):
         self.run_helper("start")
-        self.run_helper("record", self.base, self.head, "--notes", "tests pass, two clean pairs")
+        self.run_helper("record", self.base, self.head, "--notes", "tests pass, two clean rounds")
 
     def prepare(self, candidate, *args, fails=False, folded=None):
         return self.run_helper("prepare", self.pr["baseRefOid"], self.head,
