@@ -43,6 +43,10 @@ All other work gets a dedicated, unprotected branch:
 
 A branch is shared when there is evidence that others use or depend on its history, for example commits by other people on the branch itself (not its base), a branch or PR stacked on it, or the user saying so. On a shared branch, never force-push, never amend published commits, and rebase only your own unpublished commits.
 
+## PR workflow exceptions
+
+When explicitly running pr-fix or pr-ready, follow that skill's narrower rules for sync and publication. Ordinary pr-fix pushes new commits only, even when behind or conflicting. The isolated pr-ready candidate, including any local pr-fix repairs, never syncs or pushes during preparation. Only pr-ready may publish the verified rewrite, once with the original explicit lease. A moved head or rejected lease stops this workflow without a cherry-pick or retry. Keep all protected and shared branch safeguards.
+
 ## Sync
 
 Before editing and before every push, fetch `origin` and any other relevant remote, then bring the branch up to date with its own remote:
