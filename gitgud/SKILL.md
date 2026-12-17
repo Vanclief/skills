@@ -43,9 +43,14 @@ All other work gets a dedicated, unprotected branch:
 
 A branch is shared when there is evidence that others use or depend on its history, for example commits by other people on the branch itself (not its base), a branch or PR stacked on it, or the user saying so. On a shared branch, never force-push, never amend published commits, and rebase only your own unpublished commits.
 
-## PR workflow exceptions
+## pr-fix and pr-preship
 
-When explicitly running pr-fix or pr-preship, follow that skill's narrower rules for sync and publication. Ordinary pr-fix pushes new commits only, even when behind or conflicting. The isolated pr-preship candidate, including any local pr-fix repairs, never syncs or pushes during preparation. Only pr-preship may publish the verified rewrite, once with the original explicit lease. A moved head or rejected lease stops this workflow without a cherry-pick or retry. Keep all protected and shared branch safeguards.
+Both work directly on branches with or without a PR. Use these rules instead of the general Sync and rewrite recovery steps below. Fetch and compare the actual remote tips before editing and pushing when a remote exists. Respect local-only requests.
+
+- For pr-fix, add commits only. Fast-forward to the branch's own tip if behind. On divergence, keep the fixes local. Never rebase or force-push.
+- For pr-preship, prepare locally and publish the verified result once. Use the original explicit lease for a rewrite. A changed remote head or rejected lease stops publication without a cherry-pick or retry.
+
+Keep the protected and shared branch safeguards. Verify the destination before pushing. A branch tracking its base must never push to that base.
 
 ## Sync
 
