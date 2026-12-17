@@ -1,6 +1,6 @@
 interface:
   display_name: "PR Fix"
-  short_description: "Fix review findings on a branch or pull request"
-  default_prompt: "Use $pr-fix to fix confirmed issues on this branch and verify the changes."
+  short_description: "Review and fix a branch or PR, or fix supplied findings"
+  default_prompt: "Use $pr-fix on this branch. Fix the findings I supplied or review the change if I supplied none. Verify the repairs."
 policy:
   allow_implicit_invocation: false
